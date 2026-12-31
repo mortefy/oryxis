@@ -378,6 +378,12 @@ impl Oryxis {
         let mut items = column![
             self.menu_item(iced_fonts::lucide::pencil(), crate::i18n::t("edit"), Message::Keys(KeysMessage::EditKey(idx)), OryxisColors::t().text_secondary),
         ];
+        if let Some(key) = self.vaults.cur().keys.get(idx) {
+            items = items.push(self.menu_item(
+                iced_fonts::lucide::upload(), crate::i18n::t("install_public_key"),
+                Message::Keys(KeysMessage::PickInstallTarget(key.id)), OryxisColors::t().text_secondary,
+            ));
+        }
         // Expose-via-agent toggle: only offered while the agent server
         // is running, so it stays out of the menu for users who never
         // turned the feature on. A check glyph marks the current state.

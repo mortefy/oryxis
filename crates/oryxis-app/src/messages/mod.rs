@@ -26,7 +26,7 @@ pub use tabs::TabsMessage;
 mod editor;
 pub use editor::{EditorMessage, HostFieldMessage};
 mod keys;
-pub use keys::KeysMessage;
+pub use keys::{InstallMode, InstallReport, InstallTarget, KeysMessage};
 mod monitor;
 pub use monitor::MonitorMessage;
 mod net_tools;

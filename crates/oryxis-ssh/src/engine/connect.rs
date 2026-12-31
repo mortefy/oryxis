@@ -129,6 +129,37 @@ impl SshEngine {
         Ok(super::MonitorConn::new(handle))
     }
 
+    /// One fresh transport, no agent, password, certificate or second factor.
+    pub async fn verify_key_login(
+        &self,
+        connection: &Connection,
+        pem: &str,
+        resolver: Option<&ConnectionResolver>,
+    ) -> bool {
+        let Ok(mut handle) = self.dial(connection, resolver).await else {
+            return false;
+        };
+        let auth = self.try_publickey_auth(
+            &mut handle,
+            super::auth::effective_username(connection),
+            KeyMaterial::plain(pem),
+        );
+        matches!(
+            tokio::time::timeout(self.auth_timeout, auth).await,
+            Ok(Ok(super::auth::StepVerdict::Accepted))
+        )
+    }
+
+    pub fn login_target_for(connection: &Connection) -> String {
+        super::auth::login_target(connection)
+    }
+
+    pub fn key_matches_public(pem: &str, public: &str) -> bool {
+        let Ok(secret) = russh::keys::decode_secret_key(pem, None) else { return false };
+        russh::keys::ssh_key::PublicKey::from_openssh(public.trim())
+            .is_ok_and(|key| key.key_data() == secret.public_key().key_data())
+    }
+
     /// Step 1: Establish TCP transport (direct, proxy, or jump host).
     /// Returns an opaque handle after successful TCP connection + SSH handshake + host key verification.
     ///
@@ -140,7 +171,7 @@ impl SshEngine {
         resolver: Option<&ConnectionResolver>,
     ) -> Result<SshHandle, SshError> {
         let handle = self.dial(connection, resolver).await?;
-        Ok(SshHandle(handle))
+        Ok(SshHandle(handle, String::new()))
     }
 
     /// Step 2: Authenticate on an established handle. Configurable
@@ -155,7 +186,9 @@ impl SshEngine {
         key_material: Option<KeyMaterial<'_>>,
     ) -> Result<(), SshError> {
         self.authenticate_handle_bounded(&mut handle.0, connection, password, key_material)
-            .await
+            .await?;
+        handle.1 = super::auth::login_target(connection);
+        Ok(())
     }
 
     /// Run `authenticate_handle` under the auth-stage timeout, EXCEPT for
@@ -261,7 +294,7 @@ impl SshEngine {
         port_forwards: &[PortForward],
     ) -> Result<(SshSession, mpsc::Receiver<Vec<u8>>), SshError> {
         let listeners = bind_port_forward_listeners(port_forwards).await?;
-        self.open_pty_session(super::SshTransport::new(handle.0), cols, rows, listeners)
+        self.open_pty_session(super::SshTransport::new(handle.0, handle.1), cols, rows, listeners)
             .await
             .map_err(|failure| failure.into_error(session_open_timed_out))
     }

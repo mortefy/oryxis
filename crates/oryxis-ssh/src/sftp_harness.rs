@@ -1186,7 +1186,7 @@ async fn harness_exec_timeout_bounds_an_unanswered_channel_open() {
 async fn harness_session_open_on_a_live_connection_is_bounded() {
     let (handle, _fs, switches) = connect_owned_handle_in_memory().await;
     switches.stall_opens.store(true, std::sync::atomic::Ordering::SeqCst);
-    let transport = crate::SshTransport::new(handle);
+    let transport = crate::SshTransport::new(handle, "test@localhost:22".into());
     assert!(transport.looks_healthy(), "a fresh connection is offered for reuse");
     let engine = crate::SshEngine::new()
         .with_session_timeout(std::time::Duration::from_millis(300));
@@ -1216,7 +1216,7 @@ async fn harness_session_setup_past_its_budget_closes_the_channel() {
     let (handle, _fs, switches) = connect_owned_handle_in_memory().await;
     switches.stall_grace.store(1, Ordering::SeqCst);
     switches.stall_opens.store(true, Ordering::SeqCst);
-    let transport = crate::SshTransport::new(handle);
+    let transport = crate::SshTransport::new(handle, "test@localhost:22".into());
     let engine = crate::SshEngine::new()
         .with_terminal_type(Some("tmux-256color".into()))
         .with_session_timeout(std::time::Duration::from_millis(300));
@@ -1248,7 +1248,7 @@ async fn harness_session_setup_past_its_budget_closes_the_channel() {
 #[tokio::test]
 async fn harness_owned_sftp_client_outlives_its_session() {
     let (handle, _fs, _switches) = connect_owned_handle_in_memory().await;
-    let transport = crate::SshTransport::new(handle);
+    let transport = crate::SshTransport::new(handle, "test@localhost:22".into());
     let link = Arc::clone(transport.handle());
     let (session, output) = crate::SshEngine::new()
         .open_session_on(transport, 80, 24)

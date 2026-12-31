@@ -29,6 +29,7 @@ use super::{ClientHandler, SharedHandle};
 /// An authenticated SSH connection that sessions open channels on.
 pub struct SshTransport {
     handle: SharedHandle,
+    login_target: String,
     /// Rolling RTT / jitter / stall figures for this CONNECTION. One
     /// prober regardless of how many sessions ride it.
     net_quality: Arc<NetQuality>,
@@ -48,7 +49,7 @@ pub struct SshTransport {
 
 impl SshTransport {
     /// Wrap an authenticated handle and start its prober.
-    pub(crate) fn new(handle: client::Handle<ClientHandler>) -> Arc<Self> {
+    pub(crate) fn new(handle: client::Handle<ClientHandler>, login_target: String) -> Arc<Self> {
         let handle: SharedHandle = Arc::new(handle);
         let net_quality = Arc::new(NetQuality::new());
         let quality_task = super::net_quality::spawn_quality_probe(
@@ -57,11 +58,17 @@ impl SshTransport {
         );
         Arc::new(Self {
             handle,
+            login_target,
             net_quality,
             quality_task,
             port_forward_tasks: std::sync::Mutex::new(Vec::new()),
             disconnected: AtomicBool::new(false),
         })
+    }
+
+    /// Account and endpoint for actions on this live connection.
+    pub fn login_target(&self) -> &str {
+        &self.login_target
     }
 
     /// Hand the connection its per-host forward listener tasks, bound

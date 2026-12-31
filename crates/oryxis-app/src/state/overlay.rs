@@ -20,6 +20,8 @@ pub(crate) enum OverlayContent {
     /// Duplicate, Delete.
     SessionGroupActions(usize),
     KeyActions(usize),
+    KeyTargets(uuid::Uuid, String),
+    KeyReview(uuid::Uuid, crate::messages::InstallTarget, bool),
     IdentityActions(usize),
     /// Kebab menu on a snippet card. Items: Edit, the snippet bar, Move
     /// to group and Delete.

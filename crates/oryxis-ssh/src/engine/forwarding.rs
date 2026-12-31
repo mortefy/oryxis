@@ -7,7 +7,7 @@ use oryxis_core::models::port_forward_rule::LocalBind;
 
 /// Opaque handle to an SSH connection after transport is established.
 /// Used between `establish_transport` and `do_authenticate` / `open_session`.
-pub struct SshHandle(pub(crate) client::Handle<ClientHandler>);
+pub struct SshHandle(pub(crate) client::Handle<ClientHandler>, pub(crate) String);
 
 /// An authenticated connection shared by every session, forward, SFTP
 /// client and probe riding it. No lock: past authentication every

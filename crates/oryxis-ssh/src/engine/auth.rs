@@ -2,6 +2,11 @@ use super::*;
 
 use russh::{MethodKind, MethodSet};
 
+/// Capture the authenticated account before the saved host can be edited.
+pub(crate) fn login_target(connection: &Connection) -> String {
+    format!("{}@{}:{}", effective_username(connection), connection.hostname, connection.port)
+}
+
 /// The login name a dial authenticates as.
 ///
 /// One answer in one place, because it is read twice: the auth path
@@ -1494,7 +1499,7 @@ impl SshEngine {
         self.authenticate_handle_bounded(&mut handle, connection, password, key_material)
             .await?;
         let listeners = bind_port_forward_listeners(&connection.port_forwards).await?;
-        self.open_pty_session(super::SshTransport::new(handle), cols, rows, listeners)
+        self.open_pty_session(super::SshTransport::new(handle, login_target(connection)), cols, rows, listeners)
             .await
             .map_err(|failure| failure.into_error(super::connect::session_open_timed_out))
     }

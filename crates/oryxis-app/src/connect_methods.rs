@@ -340,27 +340,10 @@ impl Oryxis {
             .vaults.cur().store
             .as_ref()
             .and_then(|v| v.get_connection_totp_secret(&conn.id).ok().flatten());
-        let resolver = self.make_jump_resolver(&mut conn);
-        let engine = oryxis_ssh::SshEngine::new()
-            .with_host_key_check(self.make_host_key_check())
-            .with_strict_host_key(true)
-            .with_proxy_command_ask(oryxis_ssh::trusted_only_proxy_command_ask(
-                self.trusted_proxy_commands(),
-            ))
+        let (engine, resolver) = self.unattended_transport(&mut conn);
+        let engine = engine
             .with_totp_secret(totp_secret.as_deref())
-            .with_keepalive(self.effective_keepalive(&conn))
-            .with_address_family(conn.address_family)
-            .with_rekey_limit_mb(conn.rekey_limit_mb)
-            .with_pinned_agent_key(pinned_agent.as_deref())
-            .with_algorithm_overrides(
-                conn.ciphers.clone(),
-                conn.kex.clone(),
-                conn.macs.clone(),
-                conn.host_key_algorithms.clone(),
-            )
-            .with_connect_timeout(self.sftp_connect_timeout())
-            .with_auth_timeout(self.sftp_auth_timeout())
-            .with_session_timeout(self.sftp_session_timeout());
+            .with_pinned_agent_key(pinned_agent.as_deref());
         UnattendedDial {
             conn,
             password,
@@ -370,6 +353,32 @@ impl Oryxis {
             resolver,
             op_timeout: self.sftp_op_timeout(),
         }
+    }
+
+    pub(crate) fn unattended_transport(
+        &self,
+        conn: &mut Connection,
+    ) -> (oryxis_ssh::SshEngine, Option<oryxis_ssh::ConnectionResolver>) {
+        let resolver = self.make_jump_resolver(conn);
+        let engine = oryxis_ssh::SshEngine::new()
+            .with_host_key_check(self.make_host_key_check())
+            .with_strict_host_key(true)
+            .with_proxy_command_ask(oryxis_ssh::trusted_only_proxy_command_ask(
+                self.trusted_proxy_commands(),
+            ))
+            .with_keepalive(self.effective_keepalive(conn))
+            .with_address_family(conn.address_family)
+            .with_rekey_limit_mb(conn.rekey_limit_mb)
+            .with_algorithm_overrides(
+                conn.ciphers.clone(),
+                conn.kex.clone(),
+                conn.macs.clone(),
+                conn.host_key_algorithms.clone(),
+            )
+            .with_connect_timeout(self.sftp_connect_timeout())
+            .with_auth_timeout(self.sftp_auth_timeout())
+            .with_session_timeout(self.sftp_session_timeout());
+        (engine, resolver)
     }
 
     /// Build the host-key verification callback against the in-memory

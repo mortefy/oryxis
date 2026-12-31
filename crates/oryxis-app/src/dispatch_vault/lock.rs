@@ -73,6 +73,8 @@ impl Oryxis {
 
             // ── Vault lock (manual + idle auto-lock) ──
             VaultMessage::SoftLockVault => {
+                self.vaults.cur_mut().keys_ui.pending_install = None;
+                self.vaults.cur_mut().keys_ui.install_task = None;
                 // Soft lock: the user walked away, not "I'm done". Zeroize
                 // the master key and drop to the lock screen, but keep
                 // live SSH sessions and tabs so long-running remote work
@@ -204,6 +206,8 @@ impl Oryxis {
                 }
             }
             VaultMessage::LockVault => {
+                self.vaults.cur_mut().keys_ui.pending_install = None;
+                self.vaults.cur_mut().keys_ui.install_task = None;
                 // Same as the soft lock: flush a debouncing host-editor
                 // auto-save while the key still exists, and on the same
                 // interrupted terms.
