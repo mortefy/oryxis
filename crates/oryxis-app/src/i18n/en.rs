@@ -220,6 +220,8 @@ pub(super) fn lookup(key: &str) -> &'static str {
         "tab_slot_includes_home_desc" => "Legacy mapping: the Home tab holds the first Ctrl+digit slot, so the third tab answers to Ctrl+4. Off, Ctrl+1 selects the first tab and Home keeps Ctrl+Shift+1.",
         "tab_number_slot_offset" => "On this install Ctrl+1 goes to Home, so each tab answers to its number plus one.",
         "tab_number_slot_align" => "Align shortcuts",
+        "pin_host" => "Pin host",
+        "unpin_host" => "Unpin host",
         "pin_tab" => "Pin tab",
         "unpin_tab" => "Unpin tab",
         "theme_new_custom" => "Create custom theme",

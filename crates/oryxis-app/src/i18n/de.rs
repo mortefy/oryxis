@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Alte Zuordnung: der Start-Tab belegt den ersten Strg+Ziffer-Platz, daher reagiert der dritte Tab auf Strg+4. Aus, wählt Strg+1 den ersten Tab und die Startseite bleibt auf Strg+Umschalt+1.",
         "tab_number_slot_offset" => "Auf dieser Installation öffnet Strg+1 die Startseite, daher reagiert jeder Tab auf seine Nummer plus eins.",
         "tab_number_slot_align" => "Kürzel angleichen",
+        "pin_host" => "Host anheften",
+        "unpin_host" => "Host lösen",
         "pin_tab" => "Tab anheften",
         "unpin_tab" => "Tab lösen",
         "theme_new_custom" => "Eigenes Theme erstellen",

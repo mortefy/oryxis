@@ -3,6 +3,64 @@
 use super::*;
 use iced::widget::column;
 impl Oryxis {
+    /// A filter, never a stored folder or a target for folder mutations.
+    pub(super) fn ungrouped_card(&self, count: usize, tree: bool) -> (Element<'static, Message>, Color) {
+        let active = self.cur_nav().ungrouped_only;
+        let accent = OryxisColors::t().accent;
+        let name = text(t("ungrouped")).size(13).color(OryxisColors::t().text_primary);
+        let count = text(crate::i18n::host_count(count)).size(10).color(OryxisColors::t().text_secondary);
+        let label = if tree {
+            dir_row(vec![name.boxed(), Space::new().width(8).boxed(), count.boxed()])
+                .align_y(iced::Alignment::Center).width(Length::Fill).boxed()
+        } else {
+            iced::widget::column![name, Space::new().height(2), count]
+                .align_x(dir_align_x()).width(Length::Fill).boxed()
+        };
+        let size = if tree { 22.0 } else { 32.0 };
+        let icon = container(iced_fonts::lucide::folder().size(if tree { 13 } else { 17 }).color(accent))
+            .center_x(size).center_y(size)
+            .style(move |_| container::Style {
+                background: Some(Background::Color(Color { a: 0.13, ..accent })),
+                border: Border { radius: Radius::from(size / 2.0), ..Default::default() },
+                ..Default::default()
+            });
+        let indicator = if active {
+            iced_fonts::lucide::x()
+        } else if crate::i18n::is_rtl_layout() {
+            iced_fonts::lucide::chevron_left()
+        } else {
+            iced_fonts::lucide::chevron_right()
+        };
+        let card = button(dir_row(vec![
+            icon.boxed(), Space::new().width(8).boxed(), label,
+            indicator.size(16).color(OryxisColors::t().text_secondary).boxed(),
+        ]).align_y(iced::Alignment::Center))
+        .width(Length::Fill)
+        .height(if tree { super::tree::TREE_ROW_H } else { super::CARD_H })
+        .padding(if tree { [6, 12] } else { [13, 12] })
+        .on_press(Message::Navigation(NavigationMessage::ToggleUngrouped))
+        .style(move |_, status| {
+            let palette = OryxisColors::t();
+            let bg = match status {
+                BtnStatus::Pressed => palette.bg_selected,
+                BtnStatus::Hovered => palette.bg_hover,
+                _ if active => palette.bg_selected,
+                _ => palette.bg_surface,
+            };
+            let highlight = active || matches!(status, BtnStatus::Hovered | BtnStatus::Pressed);
+            button::Style {
+                background: Some(Background::Color(bg)),
+                border: Border {
+                    radius: Radius::from(if tree { 6.0 } else { 10.0 }),
+                    color: if highlight { accent } else { palette.border },
+                    width: if highlight { 1.5 } else { 1.0 },
+                },
+                ..Default::default()
+            }
+        });
+        (card.boxed(), accent)
+    }
+
     /// Folder + provider group cards for the dashboard grid.
     pub(crate) fn dashboard_group_cards(&self) -> Vec<(Element<'_, Message>, Color, DashNavItem)> {
         let search_lower = self.cur_nav().host_search.to_lowercase();

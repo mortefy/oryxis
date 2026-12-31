@@ -475,6 +475,13 @@ impl Oryxis {
     /// grid renderer and the keyboard-selection navigation so Tab / arrows
     /// move through exactly what's on screen.
     pub(crate) fn dashboard_host_order(&self) -> Vec<usize> {
+        self.dashboard_hosts_with_count().0
+    }
+
+    /// The virtual folder counts the same search, tag and profile matches as the grid.
+    fn dashboard_hosts_with_count(&self) -> (Vec<usize>, usize) {
+        let mut ungrouped = 0;
+        let groups: std::collections::HashSet<_> = self.vaults.cur().groups.iter().map(|g| g.id).collect();
         let at_root = self.cur_nav().active_group.is_none();
         let flatten = self.vaults.cur().flatten_hosts && at_root;
         let search_lower = self.cur_nav().host_search.to_lowercase();
@@ -493,7 +500,9 @@ impl Oryxis {
                     if conn.group_id != Some(gid) {
                         return false;
                     }
-                } else if conn.group_id.is_some() && !flatten {
+                } else if conn.group_id.is_some_and(|id| groups.contains(&id))
+                    && (!flatten || self.cur_nav().ungrouped_only)
+                {
                     return false;
                 }
                 if !crate::util::host_matches_search(
@@ -508,18 +517,18 @@ impl Oryxis {
                 {
                     return false;
                 }
-                self.cur_nav().host_filter_tags.is_empty()
+                let matches = self.cur_nav().host_filter_tags.is_empty()
                     || conn.tags.iter().any(|tg| {
                         self.cur_nav().host_filter_tags.iter().any(|f| f.eq_ignore_ascii_case(tg))
-                    })
+                    });
+                if matches && !conn.group_id.is_some_and(|id| groups.contains(&id)) {
+                    ungrouped += 1;
+                }
+                matches
             })
             .collect();
-        self.vaults.cur().hosts_sort.sort_items(
-            &mut host_order,
-            |&i| self.vaults.cur().connections[i].label.clone(),
-            |&i| self.vaults.cur().connections[i].created_at,
-        );
-        host_order
+        self.vaults.cur().sort_hosts(&mut host_order, |&i| i);
+        (host_order, ungrouped)
     }
 
     /// The host rows on screen in the ACTIVE view mode, in display
@@ -732,7 +741,13 @@ impl Oryxis {
         let (mut group_cards, host_order) = if tree_mode {
             (Vec::new(), Vec::new())
         } else {
-            (self.dashboard_group_cards(), self.dashboard_host_order())
+            let (hosts, count) = self.dashboard_hosts_with_count();
+            let mut cards = if self.cur_nav().ungrouped_only { Vec::new() } else { self.dashboard_group_cards() };
+            if at_root {
+                let (card, color) = self.ungrouped_card(count, false);
+                cards.insert(0, (card, color, DashNavItem::Ungrouped));
+            }
+            (cards, hosts)
         };
         let tree_entries = if tree_mode { self.dashboard_tree_entries() } else { Vec::new() };
         // One terms pass for every card: the redactor runs per label and
@@ -793,7 +808,7 @@ impl Oryxis {
         // enumerate index is absolute (into `self.vaults.cur().session_groups`), which is
         // what Open/Edit/Delete expect. Tree mode emits them inside
         // its own walk, at their folder's level.
-        let session_group_cards: Vec<(Element<'_, Message>, Color, DashNavItem)> = if tree_mode
+        let session_group_cards: Vec<(Element<'_, Message>, Color, DashNavItem)> = if tree_mode || self.cur_nav().ungrouped_only
         {
             Vec::new()
         } else {
@@ -863,10 +878,10 @@ impl Oryxis {
         // ad-hoc `user@host[:port]` target: offer a centered quick-connect
         // card instead of a bare no-results gap (mirrors the picker row
         // and the toolbar's "Enter to connect" hint).
-        if group_cards.is_empty()
+        if group_cards.iter().all(|(_, _, item)| *item == DashNavItem::Ungrouped)
             && session_group_cards.is_empty()
             && host_order.is_empty()
-            && tree_entries.is_empty()
+            && tree_entries.iter().all(|entry| entry.nav() == DashNavItem::Ungrouped)
             && !self.cur_nav().host_search.trim().is_empty()
             && let Some(conn) = self.dashboard_quick_connect_target(&self.cur_nav().host_search)
         {

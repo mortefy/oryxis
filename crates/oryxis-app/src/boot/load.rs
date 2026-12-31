@@ -428,6 +428,9 @@ impl Oryxis {
                 }
                 ov.sync.setup_done = matches!(vault.get_setting(SETUP_DONE_KEY), Ok(Some(v)) if v == "true");
             }
+            if let Ok(Some(v)) = vault.get_setting("pinned_hosts") {
+                ov.pinned_hosts = serde_json::from_str(&v).unwrap_or_default();
+            }
             if let Ok(Some(v)) = vault.get_setting("flatten_hosts") {
                 ov.flatten_hosts = v == "true";
             }

@@ -220,6 +220,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "การจับคู่แบบเดิม: แท็บหน้าแรกครองช่อง Ctrl+ตัวเลขช่องแรก แท็บที่สามจึงตอบสนองต่อ Ctrl+4 เมื่อปิด Ctrl+1 จะเลือกแท็บแรก และหน้าแรกยังคงอยู่ที่ Ctrl+Shift+1",
         "tab_number_slot_offset" => "ในการติดตั้งนี้ Ctrl+1 ไปที่หน้าแรก แต่ละแท็บจึงตอบสนองต่อหมายเลขของตัวเองบวกหนึ่ง",
         "tab_number_slot_align" => "จัดแนวปุ่มลัด",
+        "pin_host" => "ปักหมุดโฮสต์",
+        "unpin_host" => "เลิกปักหมุดโฮสต์",
         "pin_tab" => "ปักหมุดแท็บ",
         "unpin_tab" => "เลิกปักหมุดแท็บ",
         "theme_new_custom" => "สร้างธีมกำหนดเอง",

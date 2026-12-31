@@ -217,6 +217,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Eski eşleme: Ana Sayfa sekmesi ilk Ctrl+rakam yuvasını tutar, bu yüzden üçüncü sekme Ctrl+4 ile açılır. Kapalıyken Ctrl+1 ilk sekmeyi seçer ve Ana Sayfa Ctrl+Shift+1'de kalır.",
         "tab_number_slot_offset" => "Bu kurulumda Ctrl+1 Ana Sayfa'ya gider, bu yüzden her sekme kendi numarasının bir fazlasıyla açılır.",
         "tab_number_slot_align" => "Kısayolları hizala",
+        "pin_host" => "Sunucuyu sabitle",
+        "unpin_host" => "Sabitlemeyi kaldır",
         "pin_tab" => "Sekmeyi sabitle",
         "unpin_tab" => "Sekmeyi sabitlemeyi kaldır",
         "theme_new_custom" => "Özel tema oluştur",

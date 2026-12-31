@@ -146,7 +146,7 @@ impl Oryxis {
         }
         let conn = self.vaults.cur().connections.iter().find(|c| c.id == id);
         let protocol = conn.map(|c| c.protocol).unwrap_or(ConnectionProtocol::Ssh);
-        let mut rows = 4.0; // Connect + Connect in new window + Edit + Duplicate
+        let mut rows = 5.0; // Connect + Connect in new window + Edit + Pin + Duplicate
         if protocol == ConnectionProtocol::Ssh {
             rows += 1.0; // Share
             if self.vaults.cur().sftp_enabled {
@@ -272,6 +272,10 @@ impl Oryxis {
             self.menu_item(iced_fonts::lucide::play(), crate::i18n::t("connect"), by_idx(|i| Message::Ssh(SshMessage::ConnectSsh(i))), OryxisColors::t().success),
             self.menu_item(iced_fonts::lucide::external_link(), crate::i18n::t("connect_new_window"), Message::Tabs(TabsMessage::ConnectHostsInNewWindow(vec![id])), OryxisColors::t().text_secondary),
             self.menu_item(iced_fonts::lucide::pencil(), crate::i18n::t("edit"), Message::Editor(EditorMessage::EditConnection(id)), OryxisColors::t().text_secondary),
+            self.menu_item(
+                if self.vaults.cur().pinned_hosts.contains(&id) { iced_fonts::lucide::pin_off() } else { iced_fonts::lucide::pin() },
+                crate::i18n::t(if self.vaults.cur().pinned_hosts.contains(&id) { "unpin_host" } else { "pin_host" }),
+                Message::Tabs(TabsMessage::ToggleHostPin(id)), OryxisColors::t().text_secondary),
             self.menu_item(iced_fonts::lucide::copy(), crate::i18n::t("duplicate"), by_idx(|i| Message::Editor(EditorMessage::DuplicateConnection(i))), OryxisColors::t().text_secondary),
         ];
         if is_ssh_host {

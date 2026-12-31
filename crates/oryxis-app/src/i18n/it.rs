@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Mappatura precedente: la scheda Home occupa il primo slot Ctrl+cifra, quindi la terza scheda risponde a Ctrl+4. Disattivato, Ctrl+1 seleziona la prima scheda e la Home resta su Ctrl+Shift+1.",
         "tab_number_slot_offset" => "Su questa installazione Ctrl+1 va alla Home, quindi ogni scheda risponde al proprio numero più uno.",
         "tab_number_slot_align" => "Allinea le scorciatoie",
+        "pin_host" => "Fissa host",
+        "unpin_host" => "Rimuovi host dai preferiti",
         "pin_tab" => "Fissa scheda",
         "unpin_tab" => "Sblocca scheda",
         "theme_new_custom" => "Crea tema personalizzato",

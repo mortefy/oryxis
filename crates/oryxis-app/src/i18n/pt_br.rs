@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Mapeamento antigo: a aba Home ocupa o primeiro slot do Ctrl+dígito, então a terceira aba responde a Ctrl+4. Desativado, Ctrl+1 seleciona a primeira aba e a Home fica no Ctrl+Shift+1.",
         "tab_number_slot_offset" => "Nesta instalação o Ctrl+1 vai para a Home, então cada aba responde ao número dela mais um.",
         "tab_number_slot_align" => "Alinhar atalhos",
+        "pin_host" => "Fixar host",
+        "unpin_host" => "Desafixar host",
         "pin_tab" => "Fixar aba",
         "unpin_tab" => "Desafixar aba",
         "theme_new_custom" => "Criar tema custom",

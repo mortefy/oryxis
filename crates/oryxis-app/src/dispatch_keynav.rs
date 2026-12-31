@@ -649,6 +649,7 @@ impl Oryxis {
             return None;
         }
         let msg = match item {
+            NavItem::Dash(DashNavItem::Ungrouped) => return None,
             NavItem::Dash(DashNavItem::Host(i)) => {
                 Message::Editor(EditorMessage::RequestDeleteConnection(i))
             }
@@ -872,6 +873,7 @@ impl Oryxis {
             {
                 Message::Ai(crate::app::AiMessage::HostsTreeToggleGroup(gid))
             }
+            NavItem::Dash(DashNavItem::Ungrouped) => Message::Navigation(NavigationMessage::ToggleUngrouped),
             NavItem::Dash(DashNavItem::Group(gid)) => Message::Navigation(NavigationMessage::OpenGroup(gid)),
             NavItem::Dash(DashNavItem::SessionGroup(i)) => Message::SessionGroup(SessionGroupMessage::OpenSessionGroup(i)),
             NavItem::Dash(DashNavItem::Host(i)) => Message::Ssh(SshMessage::ConnectSsh(i)),

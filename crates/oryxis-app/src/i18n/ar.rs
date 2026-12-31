@@ -217,6 +217,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "تعيين قديم: يشغل تبويب الرئيسية أول خانة Ctrl+رقم، لذا يستجيب التبويب الثالث لـ Ctrl+4. عند الإيقاف، يختار Ctrl+1 التبويب الأول وتبقى الرئيسية على Ctrl+Shift+1.",
         "tab_number_slot_offset" => "في هذا التثبيت ينتقل Ctrl+1 إلى الرئيسية، لذا يستجيب كل تبويب لرقمه زائد واحد.",
         "tab_number_slot_align" => "محاذاة الاختصارات",
+        "pin_host" => "تثبيت المضيف",
+        "unpin_host" => "إلغاء تثبيت المضيف",
         "pin_tab" => "تثبيت التبويب",
         "unpin_tab" => "إلغاء تثبيت التبويب",
         "theme_new_custom" => "إنشاء سمة مخصصة",

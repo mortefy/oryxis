@@ -53,6 +53,7 @@ enum TreeLead {
 /// the user sees, in the order they see them" cannot drift between the
 /// picture and a batch connect or delete.
 pub(crate) enum TreeEntry<'a> {
+    Ungrouped(usize),
     Folder {
         group: &'a oryxis_core::models::Group,
         count_text: String,
@@ -72,6 +73,7 @@ pub(crate) enum TreeEntry<'a> {
 impl TreeEntry<'_> {
     pub(super) fn nav(&self) -> DashNavItem {
         match self {
+            Self::Ungrouped(_) => DashNavItem::Ungrouped,
             Self::Folder { group, .. } | Self::Dynamic { group, .. } => DashNavItem::Group(group.id),
             Self::Session { idx, .. } => DashNavItem::SessionGroup(*idx),
             Self::Host { idx, .. } => DashNavItem::Host(*idx),
@@ -87,6 +89,7 @@ impl Oryxis {
         privacy_terms: &[String],
     ) -> (Element<'a, Message>, Color) {
         match *entry {
+            TreeEntry::Ungrouped(count) => self.ungrouped_card(count, true),
             TreeEntry::Folder { group, ref count_text, brand, expanded, depth } => {
                 self.dash_tree_folder_row(group, count_text.clone(), brand, expanded, depth)
             }
@@ -243,11 +246,11 @@ impl Oryxis {
                     && host_search_match(i)
             })
             .collect();
-        self.vaults.cur().hosts_sort.sort_items(
-            &mut root_hosts,
-            |&i| self.vaults.cur().connections[i].label.clone(),
-            |&i| self.vaults.cur().connections[i].created_at,
-        );
+        self.vaults.cur().sort_hosts(&mut root_hosts, |&i| i);
+        if self.cur_nav().ungrouped_only {
+            rows.clear();
+        }
+        rows.insert(0, TreeEntry::Ungrouped(root_hosts.len()));
         rows.extend(root_hosts.into_iter().map(|idx| TreeEntry::Host { idx, depth: 0 }));
         rows
     }
@@ -370,11 +373,7 @@ impl Oryxis {
                     && (label_match || host_search_match(i))
             })
             .collect();
-        self.vaults.cur().hosts_sort.sort_items(
-            &mut hosts,
-            |&i| self.vaults.cur().connections[i].label.clone(),
-            |&i| self.vaults.cur().connections[i].created_at,
-        );
+        self.vaults.cur().sort_hosts(&mut hosts, |&i| i);
         rows.extend(hosts.into_iter().map(|idx| TreeEntry::Host { idx, depth: depth + 1 }));
     }
 
@@ -835,6 +834,12 @@ impl Oryxis {
             }
         };
         cells.push(lead_el);
+        if let Message::Tabs(TabsMessage::ShowCardMenu(idx)) = &kebab_msg
+            && self.vaults.cur().pinned_hosts.contains(&self.vaults.cur().connections[*idx].id)
+        {
+            cells.push(iced_fonts::lucide::pin().size(12).color(OryxisColors::t().accent).boxed());
+            cells.push(Space::new().width(5).boxed());
+        }
         cells.push(icon);
         cells.push(Space::new().width(7).boxed());
         let host = match &kebab_msg {

@@ -220,6 +220,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "पुरानी मैपिंग: होम टैब पहला Ctrl+अंक स्लॉट लेता है, इसलिए तीसरा टैब Ctrl+4 पर खुलता है। बंद होने पर Ctrl+1 पहला टैब चुनता है और होम Ctrl+Shift+1 पर रहता है।",
         "tab_number_slot_offset" => "इस इंस्टॉल में Ctrl+1 होम पर जाता है, इसलिए हर टैब अपने नंबर में एक जोड़कर खुलता है।",
         "tab_number_slot_align" => "शॉर्टकट संरेखित करें",
+        "pin_host" => "होस्ट पिन करें",
+        "unpin_host" => "होस्ट अनपिन करें",
         "pin_tab" => "टैब पिन करें",
         "unpin_tab" => "टैब अनपिन करें",
         "theme_new_custom" => "कस्टम थीम बनाएं",
