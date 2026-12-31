@@ -27,7 +27,7 @@ impl Oryxis {
     }
 
     /// One host card, exactly as the grid / list renders it (icon
-    /// badge, privacy redaction, hover kebab, right-click menu,
+    /// badge, privacy redaction, edit and menu buttons, right-click menu,
     /// connect on press). Shared with the tree view mode, which
     /// indents the same card per level.
     pub(crate) fn dashboard_host_card<'a>(
@@ -130,16 +130,6 @@ impl Oryxis {
             32.0,
         );
 
-        // Floating ⋮ kebab: lives in a Stack overlay on the trailing
-        // corner so it doesn't take inline width inside the dir_row.
-        // The card reserves a fixed trailing pad so subtitles never
-        // collide with the overlay, geometry stays constant regardless
-        // of hover state. The button itself is always mounted (so the
-        // surrounding MouseArea sees stable child bounds, no hover
-        // event loop) and just toggles its glyph color + hover bg.
-        let show_dots = self.cur_nav().hover.card == Some(idx)
-            || (self.cur_card_context_menu().is_some()
-                && self.cur_card_context_menu() == self.vaults.cur().connections.get(idx).map(|c| c.id));
         // Multi-selection (issue #230): the card wears the selected
         // fill and accent border whenever it is in the selection, and its
         // leading check appears ONLY while the multi-select mode is on.
@@ -157,7 +147,7 @@ impl Oryxis {
             .as_ref()
             .is_some_and(|d| d.active && d.ids.contains(&conn.id));
         let rtl = crate::i18n::is_rtl_layout();
-        let pad_trailing = 24.0_f32;
+        let pad_trailing = 82.0_f32;
         let card_padding = if rtl {
             Padding { top: 8.0, right: 2.0, bottom: 8.0, left: pad_trailing }
         } else {
@@ -336,25 +326,16 @@ impl Oryxis {
             }
         });
 
-        let dots_glyph_color = if show_dots {
-            OryxisColors::t().text_muted
+        // Only the connect surface can start a drag. Keep the actions
+        // outside its hit reporter even when the cursor moves on press.
+        let card = crate::widgets::press_hit_reporter(card_btn.boxed(), self.card_press.clone(), conn.id);
+        let actions = self.card_actions(Message::Tabs(TabsMessage::ShowCardMenu(idx)), 40);
+        let actions = if let Some(badge) = self.host_group_badge(idx, privacy_terms) {
+            iced::widget::column![badge, actions].boxed()
         } else {
-            Color::TRANSPARENT
+            actions
         };
-        let dots_btn = crate::widgets::card_kebab_button(
-            dots_glyph_color,
-            show_dots,
-            Message::Tabs(TabsMessage::ShowCardMenu(idx)),
-        );
-        let card_element =
-            crate::widgets::card_trailing_overlay(card_btn.boxed(), dots_btn.boxed());
-        // Which card a press lands on, for the global press handler to
-        // arm a drag from: the button captures the press, and a
-        // scrolled grid makes draw-time rects wrong by the scroll
-        // offset, so the answer is recorded where iced translates the
-        // cursor (the SFTP rows' lesson, issue #127).
-        let card_element =
-            crate::widgets::press_hit_reporter(card_element, self.card_press.clone(), conn.id);
+        let card_element = crate::widgets::card_trailing_overlay(card, actions);
 
         // Wrap in MouseArea for hover tracking and right-click
         let wrapped = MouseArea::new(card_element)
@@ -366,5 +347,37 @@ impl Oryxis {
             container(wrapped).width(Length::Fill).clip(true).boxed(),
             badge_color,
         )
+    }
+
+    pub(super) fn host_group_badge(&self, idx: usize, terms: &[String]) -> Option<Element<'static, Message>> {
+        let conn = &self.vaults.cur().connections[idx];
+        let id = conn.group_id?;
+        let groups = &self.vaults.cur().groups;
+        let group = groups.iter().find(|g| g.id == id)?;
+        let display = |s: String| {
+            if self.privacy_active(conn) && self.cur_nav().hover.card != Some(idx) {
+                crate::widgets::redact_for_display(&s, terms, self.privacy_classes())
+            } else {
+                s
+            }
+        };
+        let path = display(oryxis_core::models::Group::path_of(groups, id));
+        let badge = container(text(display(group.label.clone()))
+            .size(10)
+            .wrapping(iced::widget::text::Wrapping::None)
+            .ellipsis(iced::widget::text::Ellipsis::End)
+            .color(OryxisColors::t().text_secondary))
+            .padding([0, 5])
+            .style(|_| container::Style {
+                background: Some(Background::Color(Color { a: 0.10, ..OryxisColors::t().accent })),
+                border: Border { radius: Radius::from(5.0), ..Default::default() },
+                ..Default::default()
+            });
+        let slot = container(badge).width(78).align_x(if crate::i18n::is_rtl_layout() {
+            iced::alignment::Horizontal::Left
+        } else {
+            iced::alignment::Horizontal::Right
+        }).clip(true).boxed();
+        Some(crate::views::terminal::icon_tooltip_owned(slot, path))
     }
 }

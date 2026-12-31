@@ -338,26 +338,10 @@ impl Oryxis {
                 32.0,
             );
 
-            // Floating ⋮ kebab: lives in a Stack overlay on the trailing
-            // corner so it doesn't take inline width. Always mounted with
-            // a transparent glyph + no-hover bg when not active so the
-            // surrounding MouseArea bounds stay stable.
             let key_kb_selected = self.kn().selected_in(crate::keynav::FocusZone::Content)
                 == Some(crate::keynav::NavItem::Key(idx));
-            let key_show_dots = self.cur_nav().hover.key_card == Some(idx)
-                || self.vaults.cur().keys_ui.context_menu == Some(idx)
-                || key_kb_selected;
             let key_rtl = crate::i18n::is_rtl_layout();
-            // Match the dashboard host-card geometry exactly: the host
-            // card wraps its row in `container(...).padding(...)` and
-            // lets the outer button add its `DEFAULT_PADDING` (5/10/5
-            // /10), producing a 13/16/13/12 effective padding. Since
-            // keychain cards override `button.padding()` directly,
-            // they need explicit values that match that effective
-            // size, otherwise they render ~10 px shorter and ~4 px
-            // tighter on the leading edge than the host cards next to
-            // them. Trailing stays at 24 to clear the kebab overlay.
-            let card_pad_trailing = 24.0_f32;
+            let card_pad_trailing = 48.0_f32;
             let card_padding = if key_rtl {
                 Padding { top: 13.0, right: 12.0, bottom: 13.0, left: card_pad_trailing }
             } else {
@@ -432,39 +416,8 @@ impl Oryxis {
                 }
             });
 
-            let key_dots_glyph_color = if key_show_dots {
-                OryxisColors::t().text_muted
-            } else {
-                Color::TRANSPARENT
-            };
-            let dots_btn = crate::widgets::card_kebab_button(
-                key_dots_glyph_color,
-                key_show_dots,
-                Message::Keys(KeysMessage::ShowKeyMenu(idx)),
-            );
-            let key_dots_align = if key_rtl {
-                iced::alignment::Horizontal::Left
-            } else {
-                iced::alignment::Horizontal::Right
-            };
-            let key_dots_pad = if key_rtl {
-                Padding { top: 0.0, right: 0.0, bottom: 0.0, left: 8.0 }
-            } else {
-                Padding { top: 0.0, right: 8.0, bottom: 0.0, left: 0.0 }
-            };
-            let dots_overlay = container::<_, iced::Theme>(dots_btn)
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .align_x(key_dots_align)
-                .align_y(iced::alignment::Vertical::Center)
-                .padding(key_dots_pad);
-            let card_element: Element<'_, Message> = iced::widget::Stack::<iced::Element<'_, _>>::new()
-                .push(card.boxed())
-                .push(dots_overlay.boxed())
-                .boxed();
-
-            // Wrap in MouseArea for right-click + hover events that
-            // drive the dots-button visibility.
+            let actions = self.card_actions(Message::Keys(KeysMessage::ShowKeyMenu(idx)), 40);
+            let card_element = crate::widgets::card_trailing_overlay(card.boxed(), actions);
             let wrapped = MouseArea::new(card_element)
                 .on_enter(Message::Tabs(TabsMessage::KeyCardHovered(idx)))
                 .on_exit(Message::Tabs(TabsMessage::KeyCardUnhovered(idx)))
@@ -575,21 +528,10 @@ impl Oryxis {
                 32.0,
             );
 
-            // Floating ⋮ kebab in a Stack overlay on the trailing corner,
-            // same pattern as host / key cards.
             let id_kb_selected = self.kn().selected_in(crate::keynav::FocusZone::Content)
                 == Some(crate::keynav::NavItem::Identity(idx));
-            let id_show_dots = self.cur_nav().hover.identity_card == Some(idx)
-                || self.vaults.cur().identity_context_menu == Some(idx)
-                || id_kb_selected;
             let id_rtl = crate::i18n::is_rtl_layout();
-            // Match the host-card geometry (see key card comment
-            // above): 13 top/bottom + 12 leading + 24 trailing brings
-            // the identity card to the same visible footprint as the
-            // host folder cards on the dashboard, fixing the "card has
-            // no padding" feel (was 2 leading) and the 9-px height
-            // gap to host cards (was 8 top/bottom).
-            let id_pad_trailing = 24.0_f32;
+            let id_pad_trailing = 48.0_f32;
             let id_card_padding = if id_rtl {
                 Padding { top: 13.0, right: 12.0, bottom: 13.0, left: id_pad_trailing }
             } else {
@@ -633,37 +575,8 @@ impl Oryxis {
                 }
             });
 
-            let id_dots_glyph_color = if id_show_dots {
-                OryxisColors::t().text_muted
-            } else {
-                Color::TRANSPARENT
-            };
-            let dots_btn = crate::widgets::card_kebab_button(
-                id_dots_glyph_color,
-                id_show_dots,
-                Message::Keys(KeysMessage::ShowIdentityMenu(idx)),
-            );
-            let id_dots_align = if id_rtl {
-                iced::alignment::Horizontal::Left
-            } else {
-                iced::alignment::Horizontal::Right
-            };
-            let id_dots_pad = if id_rtl {
-                Padding { top: 0.0, right: 0.0, bottom: 0.0, left: 8.0 }
-            } else {
-                Padding { top: 0.0, right: 8.0, bottom: 0.0, left: 0.0 }
-            };
-            let dots_overlay = container::<_, iced::Theme>(dots_btn)
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .align_x(id_dots_align)
-                .align_y(iced::alignment::Vertical::Center)
-                .padding(id_dots_pad);
-            let card_element: Element<'_, Message> = iced::widget::Stack::<iced::Element<'_, _>>::new()
-                .push(card.boxed())
-                .push(dots_overlay.boxed())
-                .boxed();
-
+            let actions = self.card_actions(Message::Keys(KeysMessage::ShowIdentityMenu(idx)), 40);
+            let card_element = crate::widgets::card_trailing_overlay(card.boxed(), actions);
             let wrapped = MouseArea::new(card_element)
                 .on_enter(Message::Tabs(TabsMessage::IdentityCardHovered(idx)))
                 .on_exit(Message::Tabs(TabsMessage::IdentityCardUnhovered(idx)))

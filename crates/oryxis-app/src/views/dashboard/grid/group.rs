@@ -252,32 +252,7 @@ impl Oryxis {
                     32.0,
                 );
 
-                // Kebab + hover state, same convention as host /
-                // manual-folder cards. Edit + Delete via the overlay
-                // menu wired in `dispatch_cloud`.
-                const DG_DOTS_SLOT_W: f32 = 22.0;
-                let show_dots = self.cur_nav().hover.dynamic_group_card == Some(gid);
-                let dyn_actions_btn: Element<'_, Message> = if show_dots {
-                    crate::widgets::card_kebab_button(
-                        OryxisColors::t().text_muted,
-                        true,
-                        Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(gid)),
-                    )
-                    .boxed()
-                } else {
-                    // Same trailing chevron affordance as manual folder
-                    // cards (group cards read as "openable" at a glance).
-                    let chevron = if crate::i18n::is_rtl_layout() {
-                        iced_fonts::lucide::chevron_left()
-                    } else {
-                        iced_fonts::lucide::chevron_right()
-                    };
-                    container(chevron.size(14).color(OryxisColors::t().text_muted))
-                        .center_x(Length::Fixed(DG_DOTS_SLOT_W))
-                        .center_y(Length::Fixed(DG_DOTS_SLOT_W))
-                        .boxed()
-                };
-
+                let dyn_actions_btn = self.card_actions(Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(gid)), 40);
                 let folder_card = button(
                     container(
                         dir_row(vec![
@@ -459,29 +434,7 @@ impl Oryxis {
                     32.0,
                 );
 
-                const DG_DOTS_SLOT_W: f32 = 22.0;
-                let show_dots = self.cur_nav().hover.dynamic_group_card == Some(gid);
-                let dyn_actions_btn: Element<'_, Message> = if show_dots {
-                    crate::widgets::card_kebab_button(
-                        OryxisColors::t().text_muted,
-                        true,
-                        Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(gid)),
-                    )
-                    .boxed()
-                } else {
-                    // Same trailing chevron affordance as manual folder
-                    // cards (group cards read as "openable" at a glance).
-                    let chevron = if crate::i18n::is_rtl_layout() {
-                        iced_fonts::lucide::chevron_left()
-                    } else {
-                        iced_fonts::lucide::chevron_right()
-                    };
-                    container(chevron.size(14).color(OryxisColors::t().text_muted))
-                        .center_x(Length::Fixed(DG_DOTS_SLOT_W))
-                        .center_y(Length::Fixed(DG_DOTS_SLOT_W))
-                        .boxed()
-                };
-
+                let dyn_actions_btn = self.card_actions(Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(gid)), 40);
                 let folder_card = button(
                     container(
                         dir_row(vec![
@@ -536,7 +489,7 @@ impl Oryxis {
     }
 
     /// One manual-folder card (icon chip + label + record count +
-    /// hover kebab / idle chevron), shared by the root pass and the
+    /// persistent menu button), shared by the root pass and the
     /// nested-subgroup pass inside an open folder. Returns the wrapped
     /// element plus the folder's accent colour for the glass wash.
     /// Tree mode does NOT use this: its rows are the dense
@@ -617,21 +570,13 @@ impl Oryxis {
             32.0,
         );
 
-        // Trailing affordance lives in a Stack overlay on the trailing
-        // corner, exactly like the host card's kebab, so a group's ⋮
-        // lines up pixel-for-pixel with a host's. The card reserves
-        // the same fixed trailing pad; the overlay shows the ⋮ on
-        // hover and a muted chevron otherwise (the chevron is the
-        // group affordance that distinguishes folder cards from host
-        // cards at a glance, issue #38 polish).
         let folder_rtl = crate::i18n::is_rtl_layout();
-        let folder_show_dots = self.cur_nav().hover.folder_card == Some(gid);
         // A host card dragged over this folder: the same inputs the
         // release reads (`card_drop_target`), so the fill promises
         // exactly the drop that will happen.
         let drop_target = self.card_drag.as_ref().is_some_and(|d| d.active)
             && self.card_drop_target() == Some(Some(gid));
-        let folder_pad_trailing = 24.0_f32;
+        let folder_pad_trailing = 44.0_f32;
         let folder_padding = if folder_rtl {
             Padding { top: 8.0, right: 2.0, bottom: 8.0, left: folder_pad_trailing }
         } else {
@@ -678,39 +623,10 @@ impl Oryxis {
             }
         });
 
-        // ⋮ on hover, chevron otherwise. Both sit in the same
-        // right-aligned overlay slot as the host kebab.
-        let folder_trailing: Element<'_, Message> = if folder_show_dots {
-            crate::widgets::card_kebab_button(
-                OryxisColors::t().text_muted,
-                true,
-                Message::Tabs(TabsMessage::ShowFolderActions(gid)),
-            )
-            .boxed()
-        } else {
-            let chevron = if folder_rtl {
-                iced_fonts::lucide::chevron_left()
-            } else {
-                iced_fonts::lucide::chevron_right()
-            };
-            // Center the idle chevron in the same 22×22 box the hover
-            // ⋮ uses, so idle and hover share a center (no x/y jitter
-            // on hover).
-            container(
-                chevron
-                    .size(14)
-                    .color(OryxisColors::t().text_muted),
-            )
-            .center_x(Length::Fixed(22.0))
-            .center_y(Length::Fixed(22.0))
-            .boxed()
-        };
+        let folder_trailing = self.card_actions(Message::Tabs(TabsMessage::ShowFolderActions(gid)), 40);
         let folder_element =
             crate::widgets::card_trailing_overlay(folder_card.boxed(), folder_trailing);
 
-        // Wrap in MouseArea so hover events drive the dots-button
-        // visibility, and right-click opens the kebab menu (app-wide
-        // card convention).
         let wrapped = MouseArea::new(folder_element)
             .on_enter(Message::Tabs(TabsMessage::FolderCardHovered(gid)))
             .on_exit(Message::Tabs(TabsMessage::FolderCardUnhovered(gid)))

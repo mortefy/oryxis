@@ -252,14 +252,9 @@ impl Oryxis {
                 cloud_nav.push(crate::keynav::NavItem::CloudAccount(cp_id));
                 let kb_selected = self.kn().selected_in(crate::keynav::FocusZone::Content)
                     == Some(crate::keynav::NavItem::CloudAccount(cp_id));
-                // Floating ⋮ kebab in a Stack overlay (trailing corner)
-                // so it doesn't take inline width inside the dir_row.
-                // Always-mounted with a transparent glyph + no-hover bg
-                // when not active so the surrounding MouseArea sees
-                // stable child bounds (avoids hover event loop).
                 let show_dots = self.cur_nav().hover.cloud_card == Some(cp_id) || kb_selected;
                 let rtl = crate::i18n::is_rtl_layout();
-                let pad_trailing = 30.0_f32;
+                let pad_trailing = 48.0_f32;
                 let card_padding = if rtl {
                     Padding { top: 16.0, right: 16.0, bottom: 16.0, left: pad_trailing }
                 } else {
@@ -314,37 +309,8 @@ impl Oryxis {
                     ..Default::default()
                 });
 
-                let dots_glyph_color = if show_dots {
-                    OryxisColors::t().text_muted
-                } else {
-                    Color::TRANSPARENT
-                };
-                let dots_btn = crate::widgets::card_kebab_button(
-                    dots_glyph_color,
-                    show_dots,
-                    Message::Cloud(CloudMessage::ShowCloudCardMenu(cp_id)),
-                );
-                let dots_align = if rtl {
-                    iced::alignment::Horizontal::Left
-                } else {
-                    iced::alignment::Horizontal::Right
-                };
-                let dots_pad = if rtl {
-                    Padding { top: 0.0, right: 0.0, bottom: 0.0, left: 8.0 }
-                } else {
-                    Padding { top: 0.0, right: 8.0, bottom: 0.0, left: 0.0 }
-                };
-                let dots_overlay = container::<_, iced::Theme>(dots_btn)
-                    .width(Length::Fill)
-                    .height(Length::Fill)
-                    .align_x(dots_align)
-                    .align_y(iced::alignment::Vertical::Center)
-                    .padding(dots_pad);
-                let card_element: Element<'_, Message> = iced::widget::Stack::<iced::Element<'_, _>>::new()
-                    .push(card_body.boxed())
-                    .push(dots_overlay.boxed())
-                    .boxed();
-
+                let actions = self.card_actions(Message::Cloud(CloudMessage::ShowCloudCardMenu(cp_id)), 40);
+                let card_element = crate::widgets::card_trailing_overlay(card_body.boxed(), actions);
                 let wrapped = MouseArea::new(card_element)
                     .on_enter(Message::Cloud(CloudMessage::CloudCardHovered(cp_id)))
                     .on_exit(Message::Cloud(CloudMessage::CloudCardUnhovered(cp_id)))

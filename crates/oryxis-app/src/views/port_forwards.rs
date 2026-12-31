@@ -239,30 +239,7 @@ impl Oryxis {
                 toggle = toggle.on_press(msg);
             }
 
-            // Hover-revealed kebab, the app-wide card affordance (host,
-            // snippet, key and session-group cards all use it). This card
-            // used to carry a bare trash glyph instead, which both broke
-            // the convention and put the one destructive action on the
-            // card's only visible control. The menu carries Edit as well,
-            // even though clicking the card already edits: a card whose
-            // menu offers only "Delete" reads like deletion is all you can
-            // do from here. Stays mounted while its menu is open so the
-            // pointer can travel to it.
-            const DOTS_SLOT_W: f32 = 22.0;
-            let show_dots = self.cur_nav().hover.port_forward_card == Some(idx)
-                || self.vaults.cur().port_forward_context_menu == Some(idx)
-                || kb_selected;
-            let dots: Element<'_, Message> = if show_dots {
-                crate::widgets::card_kebab_button(
-                    OryxisColors::t().text_muted,
-                    true,
-                    Message::PortForward(PortForwardMessage::ShowPortForwardMenu(idx)),
-                )
-                .boxed()
-            } else {
-                Space::new().width(Length::Fixed(DOTS_SLOT_W)).height(Length::Fixed(22.0)).boxed()
-            };
-
+            let dots = self.card_actions(Message::PortForward(PortForwardMessage::ShowPortForwardMenu(idx)), 40);
             let kind_badge = format!("{}  \u{00B7}  {}", rule.kind, host_label);
 
             let card_btn = button(

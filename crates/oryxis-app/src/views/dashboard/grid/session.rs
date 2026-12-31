@@ -12,7 +12,6 @@ impl Oryxis {
         group: &'a oryxis_core::models::SessionGroup,
     ) -> (Element<'a, Message>, Color) {
         let rtl = crate::i18n::is_rtl_layout();
-        let hovered = self.cur_nav().hover.session_group_card == Some(idx);
         let bg_color = group
             .color
             .as_deref()
@@ -51,11 +50,11 @@ impl Oryxis {
 
         // Same padding as the manual-folder card: 2 px leading so the
         // icon lines up with folder / host cards in the shared grid,
-        // 24 px trailing to reserve the kebab / chevron overlay slot.
+        // Reserve the edit and menu overlay slot.
         let card_padding = if rtl {
-            Padding { top: 8.0, right: 2.0, bottom: 8.0, left: 24.0 }
+            Padding { top: 8.0, right: 2.0, bottom: 8.0, left: 44.0 }
         } else {
-            Padding { top: 8.0, right: 24.0, bottom: 8.0, left: 2.0 }
+            Padding { top: 8.0, right: 44.0, bottom: 8.0, left: 2.0 }
         };
         let card_btn = button(
             container(
@@ -91,42 +90,7 @@ impl Oryxis {
             }
         });
 
-        // `⋮` kebab → context menu (Open / Edit / Duplicate / Delete), same
-        // as the host card. Shown on hover or while this card's menu is open.
-        let menu_open = matches!(
-            self.cur_overlay().map(|o| &o.content),
-            Some(crate::state::OverlayContent::SessionGroupActions(i)) if *i == idx
-        );
-        let show_dots = hovered || menu_open;
-        let dots_glyph_color = if show_dots {
-            OryxisColors::t().text_muted
-        } else {
-            Color::TRANSPARENT
-        };
-        let dots_btn = crate::widgets::card_kebab_button(
-            dots_glyph_color,
-            show_dots,
-            Message::SessionGroup(SessionGroupMessage::ShowSessionGroupMenu(idx)),
-        );
-        // Idle shows a muted chevron (this card opens into a restored
-        // session, the same "opens a container" affordance the host-group
-        // folders use); hover / menu-open swaps it for the ⋮ kebab.
-        let trailing: Element<'a, Message> = if show_dots {
-            dots_btn.boxed()
-        } else {
-            let chevron = if rtl {
-                iced_fonts::lucide::chevron_left()
-            } else {
-                iced_fonts::lucide::chevron_right()
-            };
-            // Center the idle chevron in the same 22×22 box the hover
-            // ⋮ uses, so idle and hover share a center (no jitter),
-            // matching the manual-folder card.
-            container(chevron.size(14).color(OryxisColors::t().text_muted))
-                .center_x(Length::Fixed(22.0))
-                .center_y(Length::Fixed(22.0))
-                .boxed()
-        };
+        let trailing = self.card_actions(Message::SessionGroup(SessionGroupMessage::ShowSessionGroupMenu(idx)), 40);
         let card_element = crate::widgets::card_trailing_overlay(card_btn.boxed(), trailing);
 
         let wrapped = MouseArea::new(card_element)

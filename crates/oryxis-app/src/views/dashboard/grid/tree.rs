@@ -9,7 +9,7 @@
 //! row width), the fold chevron on the LEADING edge where every tree
 //! control puts it, and vertical guide lines through the indent
 //! columns so nesting reads as structure instead of a margin. The
-//! hover kebab, right-click menu, privacy redaction and the vault
+//! menu button, right-click menu, privacy redaction and the vault
 //! keynav ring all ride the same messages as the grid cards.
 //!
 //! Construction order is display order on purpose: the keynav section
@@ -40,7 +40,7 @@ enum TreeLead {
     /// Manual folder: leading chevron mirroring the fold state.
     Fold { expanded: bool },
     /// Row that opens another screen (dynamic group, session group):
-    /// leading spacer, trailing drill-in chevron while not hovered.
+    /// leading spacer and trailing menu button.
     Drill,
     /// Host: leading spacer, no idle trailing affordance.
     Leaf,
@@ -379,7 +379,7 @@ impl Oryxis {
     }
 
     /// A manual folder as a dense tree row: leading fold chevron,
-    /// icon chip, label with the record count inline, hover kebab.
+    /// icon chip, label with the record count inline, menu button.
     /// Press toggles the expansion in place (the same expansion set
     /// as the terminal-sidebar tree).
     fn dash_tree_folder_row<'a>(
@@ -426,7 +426,6 @@ impl Oryxis {
                 )
             };
         let icon_box = self.dash_tree_row_icon(folder_bg, &group.label, folder_glyph);
-        let hovered = self.cur_nav().hover.folder_card == Some(gid);
         let el = self.dash_tree_row(
             depth,
             TreeLead::Fold { expanded },
@@ -444,7 +443,6 @@ impl Oryxis {
                     .boxed(),
             ),
             Some(Message::Ai(crate::app::AiMessage::HostsTreeToggleGroup(gid))),
-            hovered,
             Message::Tabs(TabsMessage::ShowFolderActions(gid)),
             Message::Tabs(TabsMessage::FolderCardHovered(gid)),
             Message::Tabs(TabsMessage::FolderCardUnhovered(gid)),
@@ -456,7 +454,7 @@ impl Oryxis {
     }
 
     /// A host as a dense tree row: leading spacer (leaf), icon chip,
-    /// label + subtitle on one baseline, hover kebab. Press connects.
+    /// label + subtitle on one baseline, edit and menu actions. Press connects.
     /// Privacy redaction mirrors `dashboard_host_card`: label and
     /// address mask, hover reveals.
     fn dash_tree_host_row<'a>(
@@ -466,7 +464,6 @@ impl Oryxis {
         depth: usize,
     ) -> (Element<'a, Message>, Color) {
         let conn = &self.vaults.cur().connections[idx];
-        let hovered = self.cur_nav().hover.card == Some(idx) || self.cur_card_context_menu() == Some(conn.id);
         let dragging_this = self
             .card_drag
             .as_ref()
@@ -626,27 +623,27 @@ impl Oryxis {
             TreeLead::Leaf,
             icon_box,
             label_el,
-            Some(subtitle_el),
+            Some(if let Some(badge) = self.host_group_badge(idx, privacy_terms) {
+                dir_row(vec![subtitle_el, Space::new().width(Length::Fill).boxed(), badge])
+                    .width(Length::Fill).align_y(iced::Alignment::Center).boxed()
+            } else {
+                subtitle_el
+            }),
             // A row in an active drag loses its press, the card's rule
             // (`dashboard_host_card`): the fork's `button` publishes on a
             // release only while `on_press` is set in that frame, so a
             // drag abandoned back over its own row cannot dial the host.
             (!dragging_this).then_some(Message::Tabs(TabsMessage::CardPressed(idx))),
-            hovered,
             Message::Tabs(TabsMessage::ShowCardMenu(idx)),
             Message::Tabs(TabsMessage::CardHovered(idx)),
             Message::Tabs(TabsMessage::CardUnhovered(idx)),
             self.cur_nav().dash_selection.contains(conn.id),
         );
-        // Same press account as the card (issue #230): a tree row can
-        // start a drag onto a folder row too.
-        let el = crate::widgets::press_hit_reporter(el, self.card_press.clone(), conn.id);
         (el, badge_color)
     }
 
     /// A saved session group as a dense tree row. Press restores the
-    /// arrangement; the idle trailing chevron keeps the "opens a
-    /// container" affordance the card had.
+    /// arrangement.
     fn dash_tree_session_row<'a>(
         &'a self,
         idx: usize,
@@ -667,11 +664,6 @@ impl Oryxis {
         let icon_box = self.dash_tree_row_icon(bg_color, &group.label, glyph);
         let panes = count_leaves(&group.layout);
         let subtitle = format!("{} {}", panes, t("session_group_panes"));
-        let menu_open = matches!(
-            self.cur_overlay().map(|o| &o.content),
-            Some(crate::state::OverlayContent::SessionGroupActions(i)) if *i == idx
-        );
-        let hovered = self.cur_nav().hover.session_group_card == Some(idx) || menu_open;
         let el = self.dash_tree_row(
             depth,
             TreeLead::Drill,
@@ -689,7 +681,6 @@ impl Oryxis {
                     .boxed(),
             ),
             Some(Message::SessionGroup(SessionGroupMessage::OpenSessionGroup(idx))),
-            hovered,
             Message::SessionGroup(SessionGroupMessage::ShowSessionGroupMenu(idx)),
             Message::SessionGroup(SessionGroupMessage::SessionGroupCardHovered(idx)),
             Message::SessionGroup(SessionGroupMessage::SessionGroupCardUnhovered(idx)),
@@ -730,7 +721,6 @@ impl Oryxis {
                 crate::os_icon::provider_icon(icon_id, OryxisColors::t().accent).1
             });
         let icon_box = self.dash_tree_row_icon(folder_bg, &group.label, folder_glyph);
-        let hovered = self.cur_nav().hover.dynamic_group_card == Some(gid);
         let el = self.dash_tree_row(
             depth,
             TreeLead::Drill,
@@ -748,7 +738,6 @@ impl Oryxis {
                     .boxed(),
             ),
             Some(Message::Navigation(NavigationMessage::OpenGroup(gid))),
-            hovered,
             Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(gid)),
             Message::Cloud(CloudMessage::DynamicGroupCardHovered(gid)),
             Message::Cloud(CloudMessage::DynamicGroupCardUnhovered(gid)),
@@ -789,7 +778,6 @@ impl Oryxis {
         label: Element<'a, Message>,
         subtitle: Option<Element<'a, Message>>,
         on_press: Option<Message>,
-        hovered: bool,
         kebab_msg: Message,
         on_enter: Message,
         on_exit: Message,
@@ -849,6 +837,10 @@ impl Oryxis {
         cells.push(lead_el);
         cells.push(icon);
         cells.push(Space::new().width(7).boxed());
+        let host = match &kebab_msg {
+            Message::Tabs(TabsMessage::ShowCardMenu(idx)) => Some((*idx, self.vaults.cur().connections[*idx].id)),
+            _ => None,
+        };
         cells.push(label);
         if let Some(sub) = subtitle {
             cells.push(Space::new().width(8).boxed());
@@ -856,14 +848,15 @@ impl Oryxis {
         }
         // Fill the remaining width so the row is clickable (and the
         // hover fill paints) all the way across.
-        cells.push(Space::new().width(Length::Fill).boxed());
+        if host.is_none_or(|(idx, _)| self.vaults.cur().connections[idx].group_id.is_none()) {
+            cells.push(Space::new().width(Length::Fill).boxed());
+        }
 
-        // 24 px trailing pad reserves the kebab overlay slot, same as
-        // the cards, so subtitles never slide under the ⋮.
+        let trailing_pad = if host.is_some() { 82.0 } else { 44.0 };
         let row_padding = if rtl {
-            Padding { top: 4.0, right: 4.0, bottom: 4.0, left: 24.0 }
+            Padding { top: 4.0, right: 4.0, bottom: 4.0, left: trailing_pad }
         } else {
-            Padding { top: 4.0, right: 24.0, bottom: 4.0, left: 4.0 }
+            Padding { top: 4.0, right: trailing_pad, bottom: 4.0, left: 4.0 }
         };
         let row_btn = button(
             dir_row(cells).align_y(iced::Alignment::Center),
@@ -893,31 +886,13 @@ impl Oryxis {
             }
         });
 
-        // Trailing overlay: ⋮ on hover (drill rows show their muted
-        // drill-in chevron while idle; folds and leaves show nothing,
-        // the fold state already lives on the leading edge).
-        let show_drill_idle = matches!(lead, TreeLead::Drill) && !hovered;
-        let trailing: Element<'a, Message> = if hovered {
-            crate::widgets::card_kebab_button(
-                OryxisColors::t().text_muted,
-                true,
-                kebab_msg.clone(),
-            )
-            .boxed()
-        } else if show_drill_idle {
-            let chevron = if rtl {
-                iced_fonts::lucide::chevron_left()
-            } else {
-                iced_fonts::lucide::chevron_right()
-            };
-            container(chevron.size(13).color(OryxisColors::t().text_muted))
-                .center_x(Length::Fixed(22.0))
-                .center_y(Length::Fixed(22.0))
-                .boxed()
+        let trailing = self.card_actions(kebab_msg.clone(), 28);
+        let row = if let Some((_, id)) = host {
+            crate::widgets::press_hit_reporter(row_btn.boxed(), self.card_press.clone(), id)
         } else {
-            Space::new().boxed()
+            row_btn.boxed()
         };
-        let stacked = crate::widgets::card_trailing_overlay(row_btn.boxed(), trailing);
+        let stacked = crate::widgets::card_trailing_overlay(row, trailing);
         let wrapped = MouseArea::new(stacked)
             .on_enter(on_enter)
             .on_exit(on_exit)

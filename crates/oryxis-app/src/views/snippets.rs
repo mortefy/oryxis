@@ -426,7 +426,7 @@ impl Oryxis {
     }
 
     /// One snippet card for the vault grid (badge + label + preview +
-    /// hashtag line + hover kebab + selection ring). Extracted so the
+    /// hashtag line + menu button + selection ring). Extracted so the
     /// root and in-group layouts share it.
     fn snippet_card(&self, idx: usize) -> Element<'_, Message> {
         let snip = &self.vaults.cur().snippets[idx];
@@ -456,30 +456,7 @@ impl Oryxis {
                 32.0,
             );
 
-            // Vertical ellipsis (⋮) only when the row is hovered, so it
-            // matches the host-card / keychain affordance. A fixed
-            // placeholder reserves the slot in the unhovered state so
-            // the label column width stays constant.
-            const SNIP_DOTS_SLOT_W: f32 = 22.0;
-            // Keep the kebab mounted while its context menu is open, even
-            // if the pointer drifts off the card, mirroring the host cards.
-            let show_dots = self.cur_nav().hover.snippet_card == Some(idx)
-                || self.snippet_context_menu == Some(idx)
-                || kb_selected;
-            let edit_btn: Element<'_, Message> = if show_dots {
-                crate::widgets::card_kebab_button(
-                    OryxisColors::t().text_muted,
-                    true,
-                    Message::Snippet(SnippetMessage::ShowSnippetMenu(idx)),
-                )
-                .boxed()
-            } else {
-                Space::new()
-                    .width(Length::Fixed(SNIP_DOTS_SLOT_W))
-                    .height(Length::Fixed(22.0))
-                    .boxed()
-            };
-
+            let menu_btn = self.card_actions(Message::Snippet(SnippetMessage::ShowSnippetMenu(idx)), 40);
             let cmd_preview = crate::util::elide_chars(&self.snippet_card_preview(snip), 30);
 
             // Tags read as a compact hashtag line under the preview;
@@ -548,7 +525,7 @@ impl Oryxis {
                         icon_box,
                         Space::new().width(8).boxed(),
                         info_col.width(Length::Fill).boxed(),
-                        edit_btn,
+                        menu_btn,
                     ]).align_y(iced::Alignment::Center),
                 )
                 // Match the host card padding (top/bottom 8, left 2,
@@ -571,10 +548,6 @@ impl Oryxis {
                 }
             });
 
-            // Wrap the button in a MouseArea so we can track hover
-            // for the kebab show/hide affordance, same trick the host
-            // cards use; right-click opens the kebab menu (app-wide
-            // card convention).
             let wrapped: Element<'_, Message> = MouseArea::new(card_btn)
                 .on_enter(Message::Tabs(TabsMessage::SnippetCardHovered(idx)))
                 .on_exit(Message::Tabs(TabsMessage::SnippetCardUnhovered(idx)))
@@ -586,10 +559,7 @@ impl Oryxis {
 self.keynav_ring_content(kb_selected, card_el)
     }
 
-    /// Folder card for a snippet group, mirroring the dashboard's
-    /// manual-folder cards: badge + name + count + trailing chevron, which
-    /// gives its place to the ⋮ under the pointer; click (or Enter) drills
-    /// into the group, right-click opens its menu.
+    /// Click or Enter opens the folder. The trailing button and right-click open its menu.
     fn snippet_group_card(
         &self,
         gi: usize,
@@ -614,25 +584,7 @@ self.keynav_ring_content(kb_selected, card_el)
             Some(glyph),
             32.0,
         );
-        let trailing: Element<'_, Message> =
-            if kb_selected || self.snippet_group_shows_menu(&group.path) {
-                crate::widgets::card_kebab_button(
-                    OryxisColors::t().text_muted,
-                    true,
-                    msg(SnippetMessage::ShowSnippetGroupMenu),
-                )
-                .boxed()
-            } else {
-                let chevron = if crate::i18n::is_rtl_layout() {
-                    iced_fonts::lucide::chevron_left()
-                } else {
-                    iced_fonts::lucide::chevron_right()
-                };
-                container(chevron.size(14).color(OryxisColors::t().text_muted))
-                    .center_x(Length::Fixed(22.0))
-                    .center_y(Length::Fixed(22.0))
-                    .boxed()
-            };
+        let trailing = self.card_actions(msg(SnippetMessage::ShowSnippetGroupMenu), 40);
         let card_btn = button(
             container(
                 dir_row(vec![

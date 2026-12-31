@@ -507,3 +507,39 @@ pub(crate) fn card_select_check<'a>(selected: bool, msg: Message) -> Element<'a,
     })
     .boxed()
 }
+
+impl crate::app::Oryxis {
+    pub(crate) fn card_actions(&self, menu: Message, height: u32) -> Element<'static, Message> {
+        let action = |glyph: iced::widget::Text<'static, iced::Theme>, tip, msg| {
+            let btn = button(container(glyph.color(OryxisColors::t().text_secondary))
+                .center_x(38).center_y(height))
+                .padding(0)
+                .on_press(msg)
+                .style(|_, status| button::Style {
+                    background: Some(Background::Color(match status {
+                        BtnStatus::Pressed => OryxisColors::t().bg_selected,
+                        BtnStatus::Hovered => OryxisColors::t().bg_hover,
+                        _ => Color::TRANSPARENT,
+                    })),
+                    border: Border { radius: Radius::from(7.0), ..Default::default() },
+                    ..Default::default()
+                });
+            if self.cur_overlay().is_some() {
+                btn.boxed()
+            } else {
+                crate::views::terminal::icon_tooltip(btn.boxed(), tip)
+            }
+        };
+        let mut actions = Vec::new();
+        if let Message::Tabs(crate::app::TabsMessage::ShowCardMenu(idx)) = &menu {
+            let id = self.vaults.cur().connections[*idx].id;
+            actions.push(action(
+                iced_fonts::lucide::pencil().size(13),
+                crate::i18n::t("edit"),
+                Message::Editor(crate::app::EditorMessage::EditConnection(id)),
+            ));
+        }
+        actions.push(action(text("⋮").size(17), crate::i18n::t("more_actions"), menu));
+        dir_row(actions).spacing(2).boxed()
+    }
+}

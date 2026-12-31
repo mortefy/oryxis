@@ -775,10 +775,10 @@ impl Oryxis {
         // Keychain's section_title vertical padding (4 px top, 8 px
         // bottom) so the section labels sit at the same offset
         // relative to the search bar as they do in the Keychain.
-        let section_header = |label_key: &'static str| -> Element<'_, Message> {
+        let section_header = |label: String| -> Element<'_, Message> {
             container(
                 container(
-                    text(t(label_key))
+                    text(label)
                         .size(14)
                         .color(OryxisColors::t().text_muted),
                 )
@@ -938,7 +938,7 @@ impl Oryxis {
             if !group_cards.is_empty() || !session_group_cards.is_empty() {
                 // `section_header` already carries its own 4/8 vertical
                 // padding (mirroring Keychain), so no extra Space below.
-                content_rows.push(section_header("groups_section"));
+                content_rows.push(section_header(t("groups_section").to_owned()));
                 group_cards.extend(session_group_cards);
                 above += SECTION_HEADER_H
                     + group_cards.len().div_ceil(cols.max(1)) as f32 * (CARD_H + gap)
@@ -947,8 +947,8 @@ impl Oryxis {
                 content_rows.push(distribute_card_grid(grouped, cols, gap, gap));
                 content_rows.push(Space::new().height(20).boxed());
             }
+            content_rows.push(section_header(format!("{} ({})", t("hosts_section"), host_order.len())));
             if !host_order.is_empty() {
-                content_rows.push(section_header("hosts_section"));
                 content_rows.push(windowed_card_grid(
                     host_order.len(),
                     cols,
