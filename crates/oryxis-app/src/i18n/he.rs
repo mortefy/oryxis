@@ -220,6 +220,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "מיפוי ישן: כרטיסיית הבית תופסת את משבצת Ctrl+ספרה הראשונה, ולכן הכרטיסייה השלישית מגיבה ל-Ctrl+4. כשכבוי, Ctrl+1 בוחר בכרטיסייה הראשונה והבית נשאר על Ctrl+Shift+1.",
         "tab_number_slot_offset" => "בהתקנה הזו Ctrl+1 עובר לדף הבית, ולכן כל כרטיסייה מגיבה למספר שלה ועוד אחד.",
         "tab_number_slot_align" => "יישור קיצורי המקלדת",
+        "pin_host" => "הצמדת מארח",
+        "unpin_host" => "ביטול הצמדת מארח",
         "pin_tab" => "נעיצת כרטיסייה",
         "unpin_tab" => "ביטול נעיצה",
         "theme_new_custom" => "יצירת ערכת נושא מותאמת",

@@ -220,6 +220,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Staré mapování: panel Domů zabírá první pozici Ctrl+číslice, takže třetí panel reaguje na Ctrl+4. Když je vypnuto, Ctrl+1 vybere první panel a Domů zůstává na Ctrl+Shift+1.",
         "tab_number_slot_offset" => "V této instalaci Ctrl+1 přejde na Domů, takže každý panel reaguje na své číslo plus jedna.",
         "tab_number_slot_align" => "Zarovnat zkratky",
+        "pin_host" => "Připnout hostitele",
+        "unpin_host" => "Odepnout hostitele",
         "pin_tab" => "Připnout kartu",
         "unpin_tab" => "Odepnout kartu",
         "theme_new_custom" => "Vytvořit vlastní motiv",

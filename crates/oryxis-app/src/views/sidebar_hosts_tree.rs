@@ -136,11 +136,7 @@ impl Oryxis {
             .enumerate()
             .filter(|(_, c)| c.group_id.filter(|gid| group_exists(*gid)).is_none())
             .collect();
-        self.vaults.cur().hosts_sort.sort_items(
-            &mut root_hosts,
-            |(_, c)| c.label.clone(),
-            |(_, c)| c.created_at,
-        );
+        self.vaults.cur().sort_hosts(&mut root_hosts, |(i, _)| *i);
         for (idx, conn) in root_hosts {
             if crate::util::host_matches_search(conn, self.effective_username(conn).as_deref(), &needle) {
                 rows.push(self.tree_host_row(idx, conn, 0));
@@ -233,7 +229,7 @@ impl Oryxis {
             .enumerate()
             .filter(|(_, c)| c.group_id == Some(group.id))
             .collect();
-        self.vaults.cur().hosts_sort.sort_items(&mut hosts, |(_, c)| c.label.clone(), |(_, c)| c.created_at);
+        self.vaults.cur().sort_hosts(&mut hosts, |(i, _)| *i);
         for (idx, conn) in hosts {
             // A matching group shows its whole host list; otherwise
             // only the hosts that match themselves.

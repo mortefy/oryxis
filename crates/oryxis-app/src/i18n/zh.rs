@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "旧映射：主页标签占用第一个 Ctrl+数字位，因此第三个标签页对应 Ctrl+4。关闭后，Ctrl+1 选中第一个标签页，主页保留 Ctrl+Shift+1。",
         "tab_number_slot_offset" => "在本安装中 Ctrl+1 打开主页，因此每个标签页对应它的编号加一。",
         "tab_number_slot_align" => "对齐快捷键",
+        "pin_host" => "置顶主机",
+        "unpin_host" => "取消置顶主机",
         "pin_tab" => "固定标签页",
         "unpin_tab" => "取消固定标签页",
         "theme_new_custom" => "创建自定义主题",

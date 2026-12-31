@@ -56,9 +56,11 @@ impl Oryxis {
                 // a second copy here would drift from silently. Then
                 // re-open the group `ChangeView` just reset to root.
                 let group = self.cur_nav().active_group;
+                let ungrouped = self.cur_nav().ungrouped_only;
                 let leave = self.handle_navigation(
                     NavigationMessage::ChangeView(View::Dashboard),
                 );
+                self.nav.ungrouped_only = ungrouped;
                 let Some(gid) = group else {
                     return leave;
                 };
@@ -142,6 +144,7 @@ impl Oryxis {
                 // door: `GoHome` re-opens the folder right after this.
                 if view == View::Dashboard {
                     self.nav.active_group = None;
+                    self.nav.ungrouped_only = false;
                 }
                 // Same rule for the Snippets pill: land at the root,
                 // not inside whichever snippet group was last open.
@@ -253,7 +256,12 @@ impl Oryxis {
             NavigationMessage::QuickHostInput(v) => {
                 self.nav.quick_host_input = v;
             }
+            NavigationMessage::ToggleUngrouped => {
+                self.nav.active_group = None;
+                self.nav.ungrouped_only = !self.nav.ungrouped_only;
+            }
             NavigationMessage::OpenGroup(gid) => {
+                self.nav.ungrouped_only = false;
                 self.nav.active_group = Some(gid);
                 self.nav.host_search.clear();
                 // Auto-trigger resolve when the user opens a dynamic

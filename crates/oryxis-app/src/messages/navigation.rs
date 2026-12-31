@@ -15,6 +15,7 @@ pub enum NavigationMessage {
     QuickHostInput(String),
     QuickHostContinue,
     OpenGroup(Uuid),
+    ToggleUngrouped,
     HostSearchChanged(String),
     /// The dashboard's grid scrolled to this offset (px).
     DashScrolled(f32),

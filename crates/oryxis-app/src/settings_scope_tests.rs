@@ -34,7 +34,7 @@ const VAULT_KEYS: &[&str] = &[
     "monitor_dash_live_only", "monitor_interval_seconds", "monitor_status_bar", "nav_orientation",
     "nav_rail_expanded", "network_tools_enabled", "open_tabs", "open_tabs_active", "os_detection",
     "pane_border_inactive", "pane_end_action", "pane_gap", "pane_headers", "paste_guard",
-    "performance_mode", "pinned_tab_style", "pinned_tabs", "pinned_tabs_top_bar",
+    "performance_mode", "pinned_hosts", "pinned_tab_style", "pinned_tabs", "pinned_tabs_top_bar",
     "port_forwards_migrated", "privacy_always_mask", "privacy_default_off_applied",
     "privacy_mask_hostnames", "privacy_mask_private_ips", "privacy_mask_public_ips",
     "privacy_mask_usernames", "privacy_mode", "privacy_never_mask", "rdp_entra_client_id", "rdp_entra_tenant", "remote_desktop_enabled",

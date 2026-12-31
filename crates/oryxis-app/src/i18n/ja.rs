@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "以前の割り当て: ホームタブが Ctrl+数字の最初のスロットを占めるため、3 番目のタブは Ctrl+4 に対応します。オフにすると Ctrl+1 が最初のタブを選択し、ホームは Ctrl+Shift+1 のままです。",
         "tab_number_slot_offset" => "この環境では Ctrl+1 がホームに割り当てられているため、各タブは番号 + 1 に対応します。",
         "tab_number_slot_align" => "ショートカットを揃える",
+        "pin_host" => "ホストを固定",
+        "unpin_host" => "ホストの固定を解除",
         "pin_tab" => "タブをピン留め",
         "unpin_tab" => "タブのピン留めを解除",
         "theme_new_custom" => "カスタムテーマを作成",

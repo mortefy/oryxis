@@ -45,6 +45,7 @@ pub(crate) enum FocusZone {
 /// order. Enter opens a group / connects a host.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DashNavItem {
+    Ungrouped,
     /// Host folder; Enter → `OpenGroup`.
     Group(uuid::Uuid),
     /// Saved session group (index into `session_groups`); Enter → `OpenSessionGroup`.

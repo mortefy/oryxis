@@ -194,6 +194,7 @@ impl Oryxis {
                 | TabsMessage::ToggleSubnavOverflow
                 | TabsMessage::HideOverlayMenu
                 | TabsMessage::ShowCardMenu(..)
+                | TabsMessage::ToggleHostPin(..)
                 | TabsMessage::ShowTreeHostMenu(..)
                 | TabsMessage::HideCardMenu
                 | TabsMessage::RunHotkeyAction(..)

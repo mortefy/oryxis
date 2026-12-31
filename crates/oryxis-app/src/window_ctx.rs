@@ -120,6 +120,7 @@ pub(crate) struct WindowNav {
     /// positions in this window's lists, and a cursor is over one window.
     pub(crate) hover: crate::state::HoverState,
     pub(crate) active_group: Option<Uuid>,
+    pub(crate) ungrouped_only: bool,
     pub(crate) host_search: String,
     /// When set, the dashboard grid hides every host / group whose
     /// cloud origin doesn't match this profile id. Activated by

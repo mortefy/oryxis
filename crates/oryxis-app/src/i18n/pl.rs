@@ -217,6 +217,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Stare przypisanie: karta strony głównej zajmuje pierwsze miejsce Ctrl+cyfra, więc trzecia karta odpowiada na Ctrl+4. Po wyłączeniu Ctrl+1 wybiera pierwszą kartę, a strona główna zostaje na Ctrl+Shift+1.",
         "tab_number_slot_offset" => "W tej instalacji Ctrl+1 otwiera stronę główną, więc każda karta odpowiada na swój numer plus jeden.",
         "tab_number_slot_align" => "Wyrównaj skróty",
+        "pin_host" => "Przypnij host",
+        "unpin_host" => "Odepnij host",
         "pin_tab" => "Przypnij kartę",
         "unpin_tab" => "Odepnij kartę",
         "theme_new_custom" => "Utwórz własny motyw",

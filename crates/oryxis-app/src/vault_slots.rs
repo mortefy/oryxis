@@ -508,6 +508,8 @@ pub(crate) struct OpenVault {
     pub(crate) sftp_enabled: bool,
     // AI Chat settings
     pub(crate) ai: crate::state::AiState,
+    /// Vault-local dashboard pins, independent of history collection.
+    pub(crate) pinned_hosts: std::collections::BTreeSet<Uuid>,
     /// When on, the dashboard root shows two sections, Groups (manual
     /// folder cards) and Hosts (a flat list of every connection,
     /// including those that live inside a group). When off, root
@@ -517,6 +519,18 @@ pub(crate) struct OpenVault {
 }
 
 impl OpenVault {
+    /// Keep the user's sort within each partition, including filtered results.
+    pub(crate) fn sort_hosts<T>(&self, rows: &mut [T], index: impl Fn(&T) -> usize) {
+        self.hosts_sort.sort_items(
+            rows,
+            |row| self.connections[index(row)].label.clone(),
+            |row| self.connections[index(row)].created_at,
+        );
+        if !self.pinned_hosts.is_empty() {
+            rows.sort_by_key(|row| !self.pinned_hosts.contains(&self.connections[index(row)].id));
+        }
+    }
+
     /// Fill the editor's note buffer (`None` empties it) and the custom
     /// fields' ones, from the form as it is now. `Content` is not `Clone`,
     /// so neither can live in the form.
@@ -696,6 +710,7 @@ impl OpenVault {
             keys_sort: crate::state::ListSort::default(),
             snippets_sort: crate::state::ListSort::default(),
             snippet_groups_open: Default::default(),
+            pinned_hosts: Default::default(),
             flatten_hosts: true,
             shell_integration_nonce: String::new(),
             sftp_enabled: true,
@@ -923,6 +938,26 @@ mod tests {
 
     fn bare(id: Uuid) -> OpenVault {
         OpenVault::new(id, None)
+    }
+
+    #[test]
+    fn host_pins_preserve_the_sort_and_survive_settings_round_trip() {
+        let mut vault = bare(Uuid::new_v4());
+        vault.connections = ["z", "a", "m", "b"].map(|s| Connection::new(s, s)).to_vec();
+        vault.pinned_hosts.insert(vault.connections[0].id);
+        vault.pinned_hosts.insert(vault.connections[2].id);
+        let saved = serde_json::to_string(&vault.pinned_hosts).unwrap();
+        vault.pinned_hosts = serde_json::from_str(&saved).unwrap();
+        let mut rows = [0, 1, 2, 3];
+        vault.sort_hosts(&mut rows, |&i| i);
+        assert_eq!(rows, [2, 0, 1, 3]);
+        vault.hosts_sort = crate::state::ListSort::LabelDesc;
+        let mut filtered = [3, 0, 2];
+        vault.sort_hosts(&mut filtered, |&i| i);
+        assert_eq!(filtered, [0, 2, 3]);
+        vault.pinned_hosts.clear();
+        vault.sort_hosts(&mut rows, |&i| i);
+        assert_eq!(rows, [0, 2, 3, 1]);
     }
 
     #[test]

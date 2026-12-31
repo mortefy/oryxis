@@ -217,6 +217,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Ánh xạ cũ: tab Trang chính chiếm vị trí Ctrl+số đầu tiên, nên tab thứ ba đáp ứng Ctrl+4. Khi tắt, Ctrl+1 chọn tab đầu tiên và Trang chính giữ Ctrl+Shift+1.",
         "tab_number_slot_offset" => "Trên bản cài này Ctrl+1 mở Trang chính, nên mỗi tab đáp ứng số của nó cộng một.",
         "tab_number_slot_align" => "Căn chỉnh phím tắt",
+        "pin_host" => "Ghim máy chủ",
+        "unpin_host" => "Bỏ ghim máy chủ",
         "pin_tab" => "Ghim tab",
         "unpin_tab" => "Bỏ ghim tab",
         "theme_new_custom" => "Tạo chủ đề tùy chỉnh",

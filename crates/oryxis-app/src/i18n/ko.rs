@@ -217,6 +217,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "이전 매핑: 홈 탭이 첫 번째 Ctrl+숫자 슬롯을 차지하므로 세 번째 탭은 Ctrl+4에 반응합니다. 끄면 Ctrl+1이 첫 번째 탭을 선택하고 홈은 Ctrl+Shift+1에 남습니다.",
         "tab_number_slot_offset" => "이 설치에서는 Ctrl+1이 홈으로 가므로 각 탭은 자기 번호에 1을 더한 값에 반응합니다.",
         "tab_number_slot_align" => "단축키 맞추기",
+        "pin_host" => "호스트 고정",
+        "unpin_host" => "호스트 고정 해제",
         "pin_tab" => "탭 고정",
         "unpin_tab" => "탭 고정 해제",
         "theme_new_custom" => "사용자 지정 테마 만들기",

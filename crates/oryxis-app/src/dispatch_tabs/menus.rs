@@ -22,6 +22,18 @@ impl Oryxis {
                 self.vaults.cur_mut().port_forward_context_menu = None;
                 self.vaults.cur_mut().panels.keychain_add_menu = false;
             }
+            TabsMessage::ToggleHostPin(id) => {
+                self.overlay = None;
+                self.card_context_menu = None;
+                let ov = self.vaults.cur_mut();
+                ov.pinned_hosts.retain(|id| ov.connections.iter().any(|c| c.id == *id));
+                if ov.connections.iter().any(|c| c.id == id) && !ov.pinned_hosts.remove(&id) {
+                    ov.pinned_hosts.insert(id);
+                }
+                if let Ok(value) = serde_json::to_string(&ov.pinned_hosts) {
+                    self.persist_setting("pinned_hosts", &value);
+                }
+            }
             TabsMessage::ShowCardMenu(idx) => {
                 // The index is resolved to the host ID HERE, against
                 // the list this click was rendered from; everything

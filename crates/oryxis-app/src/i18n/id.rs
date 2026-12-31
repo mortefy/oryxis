@@ -217,6 +217,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Pemetaan lama: tab Beranda menempati slot Ctrl+angka pertama, sehingga tab ketiga merespons Ctrl+4. Saat nonaktif, Ctrl+1 memilih tab pertama dan Beranda tetap di Ctrl+Shift+1.",
         "tab_number_slot_offset" => "Pada instalasi ini Ctrl+1 menuju Beranda, jadi setiap tab merespons nomornya ditambah satu.",
         "tab_number_slot_align" => "Selaraskan pintasan",
+        "pin_host" => "Sematkan host",
+        "unpin_host" => "Lepas sematan host",
         "pin_tab" => "Sematkan tab",
         "unpin_tab" => "Lepas sematan tab",
         "theme_new_custom" => "Buat tema kustom",

@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Ancienne correspondance : l'onglet Accueil occupe le premier emplacement Ctrl+chiffre, donc le troisième onglet répond à Ctrl+4. Désactivé, Ctrl+1 sélectionne le premier onglet et l'Accueil garde Ctrl+Shift+1.",
         "tab_number_slot_offset" => "Sur cette installation, Ctrl+1 va à l'Accueil, donc chaque onglet répond à son numéro plus un.",
         "tab_number_slot_align" => "Aligner les raccourcis",
+        "pin_host" => "Épingler l’hôte",
+        "unpin_host" => "Détacher l’hôte",
         "pin_tab" => "Épingler l'onglet",
         "unpin_tab" => "Désépingler l'onglet",
         "theme_new_custom" => "Créer un thème personnalisé",

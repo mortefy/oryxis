@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "舊對應：首頁分頁佔用第一個 Ctrl+數字位置，因此第三個分頁對應 Ctrl+4。關閉後，Ctrl+1 選取第一個分頁，首頁保留 Ctrl+Shift+1。",
         "tab_number_slot_offset" => "在此安裝中 Ctrl+1 會開啟首頁，因此每個分頁對應它的編號加一。",
         "tab_number_slot_align" => "對齊快速鍵",
+        "pin_host" => "置頂主機",
+        "unpin_host" => "取消置頂主機",
         "pin_tab" => "釘選分頁",
         "unpin_tab" => "取消釘選分頁",
         "theme_new_custom" => "建立自訂主題",

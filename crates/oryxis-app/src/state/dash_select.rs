@@ -34,6 +34,7 @@ pub(crate) struct DashSelection {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct SelectionScope {
     pub(crate) group: Option<Uuid>,
+    pub(crate) ungrouped_only: bool,
     pub(crate) search: String,
     pub(crate) view_mode: crate::state::HostViewMode,
     pub(crate) cloud_profile: Option<Uuid>,
@@ -153,6 +154,17 @@ mod tests {
         let searched = SelectionScope { search: "db".into(), ..folder };
         assert!(sel.rescope(searched));
         assert!(sel.is_empty());
+    }
+
+    #[test]
+    fn toggling_ungrouped_clears_the_previous_selection() {
+        let mut selection = DashSelection::default();
+        selection.toggle(Uuid::new_v4());
+        assert!(selection.rescope(SelectionScope { ungrouped_only: true, ..Default::default() }));
+        assert!(selection.is_empty());
+        selection.toggle(Uuid::new_v4());
+        assert!(selection.rescope(SelectionScope::default()));
+        assert!(selection.is_empty());
     }
 
     #[test]

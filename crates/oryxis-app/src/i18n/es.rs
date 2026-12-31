@@ -216,6 +216,8 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "tab_slot_includes_home_desc" => "Asignación antigua: la pestaña de Inicio ocupa el primer hueco de Ctrl+dígito, así que la tercera pestaña responde a Ctrl+4. Desactivado, Ctrl+1 selecciona la primera pestaña y el Inicio se queda en Ctrl+Shift+1.",
         "tab_number_slot_offset" => "En esta instalación Ctrl+1 va al Inicio, así que cada pestaña responde a su número más uno.",
         "tab_number_slot_align" => "Alinear atajos",
+        "pin_host" => "Fijar host",
+        "unpin_host" => "Desfijar host",
         "pin_tab" => "Fijar pestaña",
         "unpin_tab" => "Quitar fijación",
         "theme_new_custom" => "Crear tema personalizado",

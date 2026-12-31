@@ -284,6 +284,10 @@ impl Oryxis {
             row_cells.push(Space::new().width(10).boxed());
         }
         row_cells.push(icon_box);
+        if self.vaults.cur().pinned_hosts.contains(&conn.id) {
+            row_cells.push(Space::new().width(5).boxed());
+            row_cells.push(iced_fonts::lucide::pin().size(12).color(OryxisColors::t().accent).boxed());
+        }
         row_cells.push(Space::new().width(8).boxed());
         row_cells.push(
             iced::widget::Column::with_children(vec![
