@@ -1239,3 +1239,26 @@ fn rd_options_legacy_and_malformed_rows_read_as_default() {
         assert!(c.rd_options.is_default());
     }
 }
+
+#[test]
+fn verified_key_preserves_password_and_rejects_stale_checks() {
+    let vault = unlocked_vault();
+    let mut conn = Connection::new("server", "example.com");
+    conn.auth_method = AuthMethod::Password;
+    vault.save_connection(&conn, Some("original_pw")).unwrap();
+    let key = SshKey::new("local", KeyAlgorithm::Ed25519);
+    let now = conn.updated_at + chrono::Duration::seconds(1);
+    vault.save_key(&key, None).unwrap();
+    assert!(!vault.use_verified_key(&conn, &key, now).unwrap());
+    vault.save_key(&key, Some("private")).unwrap();
+    let mut stale = key.clone();
+    stale.updated_at += chrono::Duration::seconds(2);
+    assert!(!vault.use_verified_key(&conn, &stale, now).unwrap());
+    assert_eq!(vault.list_connections().unwrap()[0].auth_method, AuthMethod::Password);
+    assert!(vault.use_verified_key(&conn, &key, now).unwrap());
+    assert!(!vault.use_verified_key(&conn, &key, now).unwrap());
+    let saved = vault.list_connections().unwrap().remove(0);
+    assert_eq!(saved.auth_method, AuthMethod::Key);
+    assert_eq!(saved.key_id, Some(key.id));
+    assert_eq!(vault.get_connection_password(&conn.id).unwrap().as_deref(), Some("original_pw"));
+}

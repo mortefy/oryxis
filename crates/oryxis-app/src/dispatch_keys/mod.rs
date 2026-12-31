@@ -16,6 +16,7 @@ mod drops;
 mod generate;
 mod identities;
 mod import;
+mod install;
 
 pub(crate) use drops::KeyDropTarget;
 
@@ -30,6 +31,12 @@ impl Oryxis {
     /// group, so it can never be silently dropped.
     pub(crate) fn handle_keys(&mut self, message: KeysMessage) -> Task<Message> {
         match message {
+            KeysMessage::PickInstallTarget(id) => self.open_key_targets(id),
+            KeysMessage::FilterInstallTargets(query) => self.filter_key_targets(query),
+            KeysMessage::ReviewInstall(id, target, revealed) => self.review_key_install(id, target, revealed),
+            KeysMessage::ConnectInstallTarget(id, host) => self.connect_key_target(id, host),
+            KeysMessage::InstallPublicKey(id, session, line, mode) => self.install_public_key(id, session, line, mode),
+            KeysMessage::InstallFinished(report) => self.finish_install(report),
             m @ (KeysMessage::ShowKeyPanel
             | KeysMessage::HideKeyPanel
             | KeysMessage::AddKeyForHost

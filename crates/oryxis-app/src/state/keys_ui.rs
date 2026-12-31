@@ -27,6 +27,9 @@ pub(crate) struct KeysUi {
     pub(crate) generate_form: crate::state::KeyGenerateForm,
     pub(crate) error: Option<String>,
     pub(crate) success: Option<String>,
+    /// Resume the review after ordinary SSH prompts. Never authorizes a write.
+    pub(crate) pending_install: Option<(uuid::Uuid, uuid::Uuid, Option<iced::window::Id>)>,
+    pub(crate) install_task: Option<(uuid::Uuid, iced::task::Handle)>,
     pub(crate) context_menu: Option<usize>,
     pub(crate) search: String,
 }
@@ -43,6 +46,8 @@ impl Default for KeysUi {
             generate_form: crate::state::KeyGenerateForm::default(),
             error: None,
             success: None,
+            pending_install: None,
+            install_task: None,
             context_menu: None,
             search: String::new(),
         }

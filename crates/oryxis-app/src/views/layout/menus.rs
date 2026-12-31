@@ -70,7 +70,8 @@ impl Oryxis {
             // "Forward this port locally" + translations on one line.
             OverlayContent::MonitorPortActions(_) => 220.0,
             // "Exposed to agent" / "Remove certificate" must not wrap.
-            OverlayContent::KeyActions(_) => 210.0,
+            OverlayContent::KeyActions(_) => 280.0,
+            OverlayContent::KeyTargets(..) | OverlayContent::KeyReview(..) => 440.0_f32.min(self.cur_window_size().width - 16.0),
             // "Check for updates" / "Remove downloaded files" +
             // translations on one line.
             OverlayContent::PluginActions(_) => 230.0,
@@ -238,6 +239,8 @@ impl Oryxis {
             // "Move to group" one opens wherever the card is, and the
             // flat default let its rows hang past the bottom edge.
             OverlayContent::GroupPicker(_) | OverlayContent::CloudDiscoverGroupPicker => 9.0,
+            OverlayContent::KeyActions(_) => 6.0,
+            OverlayContent::KeyTargets(..) | OverlayContent::KeyReview(..) => 13.0,
             _ => 2.5,
         };
         items * ITEM_H + 10.0
@@ -403,6 +406,8 @@ impl Oryxis {
             OverlayContent::HostActions(id) => self.build_menu_host_actions(*id),
             OverlayContent::TreeHostActions(id) => self.build_menu_tree_host_actions(*id),
             OverlayContent::SessionGroupActions(idx) => self.build_menu_session_group_actions(*idx),
+            OverlayContent::KeyTargets(id, query) => self.key_targets_menu(*id, query),
+            OverlayContent::KeyReview(id, targets, revealed) => self.key_review_menu(*id, targets, *revealed),
             OverlayContent::KeyActions(idx) => self.build_menu_key_actions(*idx),
             OverlayContent::PluginActions(id) => self.build_menu_plugin_actions(id),
             OverlayContent::IdentityActions(idx) => self.build_menu_identity_actions(*idx),

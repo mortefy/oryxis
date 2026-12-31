@@ -2,8 +2,37 @@
 
 use iced::widget::text_editor;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InstallMode {
+    Only,
+    Verify,
+    Switch,
+}
+
+#[derive(Debug, Clone)]
+pub struct InstallReport {
+    pub token: uuid::Uuid,
+    pub key: uuid::Uuid,
+    pub version: chrono::DateTime<chrono::Utc>,
+    pub mode: InstallMode,
+    pub installed: bool,
+    pub verified: bool,
+    pub candidate: Option<(uuid::Uuid, chrono::DateTime<chrono::Utc>, String)>,
+}
+
 #[derive(Debug, Clone)]
 pub enum KeysMessage {
+    PickInstallTarget(uuid::Uuid),
+    FilterInstallTargets(String),
+    ReviewInstall(uuid::Uuid, InstallTarget, bool),
+    ConnectInstallTarget(uuid::Uuid, uuid::Uuid),
+    InstallPublicKey(
+        uuid::Uuid,
+        std::sync::Weak<oryxis_ssh::SshSession>,
+        String,
+        InstallMode,
+    ),
+    InstallFinished(InstallReport),
     ShowKeyPanel,
     HideKeyPanel,
     /// The host editor's "+ Key": the import form as a dialog over the
@@ -90,4 +119,11 @@ pub enum KeysMessage {
     DeleteIdentity(usize),
     ShowIdentityMenu(usize),
     ToggleKeychainAddMenu,
+}
+
+/// One confirmation can address exactly one account.
+#[derive(Debug, Clone)]
+pub enum InstallTarget {
+    Live(std::sync::Weak<oryxis_ssh::SshSession>),
+    Saved(uuid::Uuid),
 }

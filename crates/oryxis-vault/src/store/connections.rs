@@ -1,6 +1,27 @@
 use super::*;
 
 impl VaultStore {
+    /// Switch only the two login fields after a successful independent login.
+    /// A concurrent edit, deletion or replacement must invalidate the check.
+    pub fn use_verified_key(
+        &self,
+        host: &Connection,
+        key: &SshKey,
+        now: DateTime<Utc>,
+    ) -> Result<bool, VaultError> {
+        self.require_unlocked()?;
+        Ok(self.db.execute(
+            "UPDATE connections SET auth_method = 'key', key_id = ?1, updated_at = ?2
+             WHERE id = ?3 AND updated_at = ?4 AND identity_id IS NULL
+             AND EXISTS (SELECT 1 FROM keys WHERE id = ?1 AND updated_at = ?5
+                         AND private_key IS NOT NULL AND public_key = ?6)",
+            params![
+                key.id.to_string(), now.to_rfc3339(), host.id.to_string(),
+                host.updated_at.to_rfc3339(), key.updated_at.to_rfc3339(), key.public_key,
+            ],
+        )? == 1)
+    }
+
     // -----------------------------------------------------------------------
     // Connections CRUD
     // -----------------------------------------------------------------------

@@ -195,6 +195,9 @@ impl Oryxis {
     /// the loop go straight on to the next id in the same update.
     pub(crate) fn advance_batch_dials(&mut self) -> Option<Task<Message>> {
         if self.vaults.cur().batch_dials.is_empty() {
+            if self.vaults.cur().keys_ui.pending_install.is_some() && !self.batch_dial_in_flight() {
+                return self.resume_key_review();
+            }
             return None;
         }
         // Credentials and known hosts are read from the vault at dial
