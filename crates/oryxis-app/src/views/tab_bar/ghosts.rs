@@ -19,8 +19,12 @@ pub(crate) fn drag_ghost<'a>(
     custom_icon: Option<String>,
     custom_color: Option<Color>,
 ) -> Element<'a, Message> {
-    let (glyph, badge_color) =
-        super::tabs::badge_glyph(detected_os.as_deref(), custom_icon.as_deref(), custom_color, accent);
+    let (glyph, badge_color) = super::tabs::badge_glyph(
+        detected_os.as_deref(),
+        custom_icon.as_deref(),
+        custom_color,
+        OryxisColors::t().icon_color(),
+    );
     // Contrast validator (issue #79): the label and outline sit on the
     // ghost's own bg_hover fill; the badge keeps the raw brand colour.
     let text_accent = crate::theme::readable_accent_on(accent, OryxisColors::t().bg_hover);

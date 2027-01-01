@@ -405,7 +405,7 @@ impl Oryxis {
                     .as_deref()
                     .and_then(crate::os_icon::parse_hex_color)
                     .unwrap_or_else(|| {
-                        crate::os_icon::provider_icon(brand, OryxisColors::t().accent).1
+                        crate::os_icon::provider_icon(brand, OryxisColors::t().icon_color()).1
                     });
                 (glyph, bg)
             } else if let Some(custom) =
@@ -416,12 +416,14 @@ impl Oryxis {
                     .color
                     .as_deref()
                     .and_then(crate::os_icon::parse_hex_color)
-                    .unwrap_or_else(|| OryxisColors::t().accent);
+                    .unwrap_or_else(|| OryxisColors::t().icon_color());
                 (glyph, bg)
             } else {
                 (
                     BrandIcon::Glyph(iced_fonts::lucide::boxes()),
-                    OryxisColors::t().accent,
+                    group.color.as_deref()
+                        .and_then(crate::os_icon::parse_hex_color)
+                        .unwrap_or_else(|| OryxisColors::t().icon_color()),
                 )
             };
         let icon_box = self.dash_tree_row_icon(folder_bg, &group.label, folder_glyph);
@@ -511,7 +513,7 @@ impl Oryxis {
         let default_fallback = if is_connected {
             OryxisColors::t().success
         } else {
-            OryxisColors::t().accent
+            OryxisColors::t().icon_color()
         };
         let (os_glyph, icon_color) = crate::os_icon::resolve_for(
             conn.detected_os.as_deref(),
@@ -551,7 +553,7 @@ impl Oryxis {
             let brand_key = crate::os_icon::provider_brand_key(provider);
             let is_orphan = cr.orphaned_at.is_some();
             let (_g, brand_color) =
-                crate::os_icon::provider_icon(brand_key, OryxisColors::t().accent);
+                crate::os_icon::provider_icon(brand_key, OryxisColors::t().icon_color());
             let badge = if is_orphan {
                 OryxisColors::t().text_muted
             } else {
@@ -653,7 +655,7 @@ impl Oryxis {
             .color
             .as_deref()
             .and_then(crate::os_icon::parse_hex_color)
-            .unwrap_or_else(|| OryxisColors::t().accent);
+            .unwrap_or_else(|| OryxisColors::t().icon_color());
         let glyph = group
             .icon_style
             .as_deref()
@@ -717,7 +719,7 @@ impl Oryxis {
             .as_deref()
             .and_then(crate::os_icon::parse_hex_color)
             .unwrap_or_else(|| {
-                crate::os_icon::provider_icon(icon_id, OryxisColors::t().accent).1
+                crate::os_icon::provider_icon(icon_id, OryxisColors::t().icon_color()).1
             });
         let icon_box = self.dash_tree_row_icon(folder_bg, &group.label, folder_glyph);
         let el = self.dash_tree_row(

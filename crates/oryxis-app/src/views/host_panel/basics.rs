@@ -212,7 +212,7 @@ impl Oryxis {
             custom_icon,
             custom_color,
             editing_conn.and_then(|c| c.username.as_deref()),
-            OryxisColors::t().accent,
+            OryxisColors::t().icon_color(),
         );
         // The icon opens the icon / color picker, which overrides the OS
         // mark: a saved host's row is written at once, a new host's

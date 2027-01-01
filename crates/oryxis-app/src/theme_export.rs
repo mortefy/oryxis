@@ -15,12 +15,12 @@
 //! or UI.
 
 use oryxis_core::models::custom_terminal_theme::CustomTerminalTheme;
-use oryxis_core::models::custom_ui_theme::CustomUiTheme;
+use oryxis_core::models::custom_ui_theme::{CustomUiTheme, UI_COLOR_COUNT};
 
-/// Canonical JSON keys for the 21 UI colors, in `UI_COLOR_FIELDS` order.
+/// Canonical JSON keys for the UI colors, in `UI_COLOR_FIELDS` order.
 /// These are the `ThemeColors` field names, so the file is self-describing
 /// and order-independent on import.
-pub(crate) const UI_COLOR_KEYS: [&str; 21] = [
+pub(crate) const UI_COLOR_KEYS: [&str; UI_COLOR_COUNT] = [
     "bg_primary",
     "bg_sidebar",
     "bg_surface",
@@ -42,6 +42,7 @@ pub(crate) const UI_COLOR_KEYS: [&str; 21] = [
     "button_bg",
     "button_bg_hover",
     "button_text",
+    "icons",
 ];
 
 /// Windows Terminal ANSI slot names in ANSI 0-15 order (magenta is
@@ -172,7 +173,7 @@ mod tests {
 
     #[test]
     fn ui_export_round_trips_through_importer() {
-        let colors: [String; 21] =
+        let colors: [String; UI_COLOR_COUNT] =
             std::array::from_fn(|i| format!("#0000{:02x}", i));
         let original = CustomUiTheme::new("Chrome RT".to_string(), colors);
         let json = ui_theme_to_json(&original);

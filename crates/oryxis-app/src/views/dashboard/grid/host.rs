@@ -94,12 +94,12 @@ impl Oryxis {
         };
 
         // Resolve icon + brand color from detected OS (if any). Disconnected
-        // hosts use the app accent; connected ones use the brand color or
+        // hosts use the icon color. Connected ones use the brand color or
         // success green as fallback.
         let default_fallback = if is_connected {
             OryxisColors::t().success
         } else {
-            OryxisColors::t().accent
+            OryxisColors::t().icon_color()
         };
         let (os_glyph, icon_color) = crate::os_icon::resolve_for(
             conn.detected_os.as_deref(),

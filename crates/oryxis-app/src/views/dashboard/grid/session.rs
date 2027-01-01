@@ -16,7 +16,7 @@ impl Oryxis {
             .color
             .as_deref()
             .and_then(crate::os_icon::parse_hex_color)
-            .unwrap_or_else(|| OryxisColors::t().accent);
+            .unwrap_or_else(|| OryxisColors::t().icon_color());
 
         // Custom icon when the user picked one, else the default group glyph.
         let glyph = group

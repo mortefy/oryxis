@@ -779,7 +779,7 @@ pub(crate) fn session_tab<'a>(
         let fallback = if is_disconnected {
             OryxisColors::t().text_muted
         } else {
-            OryxisColors::t().accent
+            OryxisColors::t().icon_color()
         };
         let (glyph, mut badge_color) = badge_glyph(detected_os, custom_icon, custom_color, fallback);
         if is_disconnected {
@@ -1368,7 +1368,7 @@ pub(crate) fn pinned_tab_chip<'a>(
         host_accent.unwrap_or_else(|| OryxisColors::t().accent),
         OryxisColors::t().bg_sidebar,
     );
-    let fallback = OryxisColors::t().accent;
+    let fallback = OryxisColors::t().icon_color();
     let (glyph, badge_color) = badge_glyph(detected_os, custom_icon, custom_color, fallback);
     // A compact pinned chip is icon-only, so it has nowhere to put a
     // prefix: BOTH numbering styles land in the badge here, otherwise the

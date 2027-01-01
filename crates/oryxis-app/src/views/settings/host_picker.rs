@@ -13,7 +13,7 @@ pub(crate) fn host_badge<'a>(
     size: f32,
 ) -> Element<'a, Message> {
     let (glyph, default_color) =
-        crate::os_icon::resolve_icon(conn.detected_os.as_deref(), OryxisColors::t().accent);
+        crate::os_icon::resolve_icon(conn.detected_os.as_deref(), OryxisColors::t().icon_color());
     let badge_style =
         crate::widgets::resolve_host_icon_style(conn.icon_style.as_deref(), default_icon);
     let badge_color = conn

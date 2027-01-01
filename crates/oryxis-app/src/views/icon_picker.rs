@@ -22,7 +22,7 @@ impl Oryxis {
     /// Color shown when the picker has no explicit override (Auto mode).
     /// For a connection target this is the detected-OS brand color, so the
     /// preview / swatch / popover match what the tab and dashboard card
-    /// render. Group targets and unknown OS fall back to the global accent.
+    /// render. Each target uses its theme fallback when no brand is available.
     fn icon_picker_auto_color(&self) -> Color {
         // Local-terminal target: the auto color is the label's OS-hint
         // brand color, so the swatch matches the card / picker chip.
@@ -31,11 +31,19 @@ impl Oryxis {
                 .map(|os| os_icon::resolve_icon(Some(&os), OryxisColors::t().accent).1)
                 .unwrap_or(OryxisColors::t().accent);
         }
-        self.vaults.cur().icon_picker.for_id
+        let picker = &self.vaults.cur().icon_picker;
+        let theme = OryxisColors::t();
+        if picker.for_session_group || picker.for_group_form || picker.for_group_edit {
+            return theme.icon_color();
+        }
+        if picker.for_vault.is_some() {
+            return theme.accent;
+        }
+        picker.for_id
             .and_then(|id| self.vaults.cur().connections.iter().find(|c| c.id == id))
             .and_then(|c| c.detected_os.as_deref())
-            .map(|os| os_icon::resolve_icon(Some(os), OryxisColors::t().accent).1)
-            .unwrap_or(OryxisColors::t().accent)
+            .map(|os| os_icon::resolve_icon(Some(os), theme.icon_color()).1)
+            .unwrap_or(theme.icon_color())
     }
 
     pub(crate) fn view_icon_picker(&self) -> Element<'_, Message> {

@@ -358,7 +358,7 @@ impl Oryxis {
         const SIZE: f32 = 26.0;
         match conn {
             Some(c) => {
-                let fallback = OryxisColors::t().accent;
+                let fallback = OryxisColors::t().icon_color();
                 let (glyph, badge_color) = if let Some(name) = c.custom_icon.as_deref() {
                     (
                         crate::os_icon::custom_icon_glyph(name),

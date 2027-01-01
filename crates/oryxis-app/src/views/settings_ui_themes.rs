@@ -1,9 +1,10 @@
 //! Custom UI (chrome) theme editor, rendered as a centered modal. Opened
 //! from the "+" card in Settings -> Interface's theme grid (create) or the
 //! edit affordance on a custom theme card. Mirrors the terminal theme
-//! editor; the 21 chrome colors are addressed by index into
+//! editor; the chrome colors are addressed by index into
 //! `theme::UI_COLOR_FIELDS`.
 
+use oryxis_core::models::custom_ui_theme::{ICON_COLOR_INDEX, UiColors};
 use iced::Widget as _;
 use iced::border::Radius;
 use iced::widget::{button, column, container, row, scrollable, text, text_input, MouseArea, Space};
@@ -39,13 +40,16 @@ impl Oryxis {
         // Color rows grouped by the UI_COLOR_FIELDS group label.
         let mut slots = iced::widget::Column::<iced::Element<'_, _>>::new().spacing(6);
         let mut last_group = "";
-        for (idx, (label, group)) in UI_COLOR_FIELDS.iter().enumerate() {
-            if *group != last_group {
+        // Display Icons next to Accent without changing the saved palette order.
+        let order = (0..10).chain([ICON_COLOR_INDEX]).chain(10..ICON_COLOR_INDEX);
+        for idx in order {
+            let (label, group) = UI_COLOR_FIELDS[idx];
+            if group != last_group {
                 if !last_group.is_empty() {
                     slots = slots.push(Space::new().height(8).boxed());
                 }
                 slots = slots.push(
-                    text(*group).size(12).color(OryxisColors::t().text_secondary).boxed(),
+                    text(group).size(12).color(OryxisColors::t().text_secondary).boxed(),
                 );
                 slots = slots.push(Space::new().height(2).boxed());
                 last_group = group;
@@ -66,6 +70,8 @@ impl Oryxis {
             text(t("theme_preview")).size(12).color(OryxisColors::t().text_secondary),
             Space::new().height(8),
             ui_theme_preview(&form.colors),
+            Space::new().height(12),
+            icon_preview(&form.colors, &self.vaults.cur().prefs.default_host_icon),
         ];
 
         // Shared form chrome (buttons + error slot); the row itself
@@ -143,7 +149,7 @@ impl Oryxis {
 
     fn ui_color_popover_view<'a>(
         &'a self,
-        colors: &'a [String; 21],
+        colors: &'a UiColors,
         idx: usize,
         anchor: iced::Point,
     ) -> Element<'a, Message> {
@@ -267,7 +273,7 @@ fn ui_preset_grid<'a>(idx: usize) -> Element<'a, Message> {
 }
 
 /// A small mockup of the app chrome painted with the in-progress colors.
-fn ui_theme_preview<'a>(c: &'a [String; 21]) -> Element<'a, Message> {
+fn ui_theme_preview<'a>(c: &'a UiColors) -> Element<'a, Message> {
     let bg_primary = col(&c[0], Color::BLACK);
     let bg_sidebar = col(&c[1], Color::BLACK);
     let bg_surface = col(&c[2], Color::BLACK);
@@ -356,6 +362,37 @@ fn ui_theme_preview<'a>(c: &'a [String; 21]) -> Element<'a, Message> {
         ..Default::default()
     })
     .boxed()
+}
+
+/// Preview the shared icon color with the current card shape.
+fn icon_preview<'a>(colors: &UiColors, style: &str) -> Element<'a, Message> {
+    use iced_fonts::lucide;
+    let theme = crate::theme::theme_colors_from_hex(colors);
+    let color = theme.icon_color();
+    let style = crate::widgets::resolve_host_icon_style(None, style);
+    let badges = [
+        (lucide::boxes(), t("groups")),
+        (lucide::server(), t("hosts")),
+        (lucide::key_round(), t("cat_keys")),
+        (lucide::user(), t("identities")),
+        (lucide::code(), t("snippets")),
+        (lucide::boxes(), t("session_groups")),
+        (lucide::globe(), t("proxies")),
+        (lucide::cloud(), t("cloud_accounts")),
+    ];
+    let items = badges.into_iter().map(|(glyph, label)| {
+        let glyph = glyph.size(15).line_height(1.0).color(Color::WHITE).boxed();
+        crate::widgets::host_icon(style, color, label, Some(glyph), 30.0)
+    }).collect();
+    container(dir_row(items).spacing(8))
+        .padding(12)
+        .width(Length::Fixed(320.0))
+        .style(move |_| container::Style {
+            background: Some(Background::Color(theme.bg_surface)),
+            border: Border { radius: Radius::from(8.0), ..Default::default() },
+            ..Default::default()
+        })
+        .boxed()
 }
 
 /// A selectable app-theme card painted with the theme's own colors (name in

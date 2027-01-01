@@ -625,7 +625,7 @@ impl Oryxis {
             }
             SettingsMessage::UiThemeColorChanged(idx, value) => {
                 if let Some(form) = &mut self.vaults.cur_mut().ui_theme_editor
-                    && idx < 21
+                    && idx < form.colors.len()
                 {
                     let cleaned: String = value
                         .chars()

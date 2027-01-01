@@ -156,7 +156,7 @@ impl Oryxis {
             conn.and_then(|c| c.custom_icon.as_deref()),
             conn.and_then(|c| c.custom_color.as_deref()),
             username.as_deref(),
-            OryxisColors::t().accent,
+            OryxisColors::t().icon_color(),
         );
         let badge_color = conn
             .and_then(|c| c.custom_color.as_deref().or(c.color.as_deref()))

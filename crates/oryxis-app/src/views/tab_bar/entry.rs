@@ -230,7 +230,7 @@ impl Oryxis {
                         crate::os_icon::resolve_icon(Some(os), OryxisColors::t().accent).1
                     })
                 });
-            let badge_accent = brand.unwrap_or_else(|| OryxisColors::t().accent);
+            let badge_accent = brand.unwrap_or_else(|| OryxisColors::t().icon_color());
             let host_accent = self.host_accent_enabled().then_some(brand).flatten();
             // Privacy Mode redacts the rendered label (issue #78);
             // hovering the tab reveals it, mirroring the card
@@ -685,7 +685,7 @@ impl Oryxis {
                 });
             // Badge keeps the brand ungated; the label/outline accent
             // honours `tab_accent_color`.
-            let badge_accent = brand.unwrap_or_else(|| OryxisColors::t().accent);
+            let badge_accent = brand.unwrap_or_else(|| OryxisColors::t().icon_color());
             let accent = self
                 .host_accent_enabled()
                 .then_some(brand)

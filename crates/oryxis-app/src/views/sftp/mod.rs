@@ -472,7 +472,7 @@ impl Oryxis {
             if let Some(conn) = mounted_conn {
                 let (glyph, badge_color) = crate::os_icon::resolve_icon(
                     conn.detected_os.as_deref(),
-                    OryxisColors::t().accent,
+                    OryxisColors::t().icon_color(),
                 );
                 container(glyph.view(14.0, Color::WHITE))
                     .center_x(Length::Fixed(20.0))
@@ -1190,7 +1190,7 @@ impl Oryxis {
             let fallback = if active {
                 OryxisColors::t().success
             } else {
-                OryxisColors::t().accent
+                OryxisColors::t().icon_color()
             };
             let (glyph, default_color) =
                 crate::os_icon::resolve_icon(conn.detected_os.as_deref(), fallback);

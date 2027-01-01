@@ -883,7 +883,7 @@ impl Oryxis {
         let detected_os = conn.and_then(|c| c.detected_os.as_deref());
         let (glyph, default_color) = crate::os_icon::resolve_icon(
             detected_os,
-            OryxisColors::t().accent,
+            OryxisColors::t().icon_color(),
         );
         let icon_color = conn
             .and_then(|c| c.custom_color.as_deref().or(c.color.as_deref()))

@@ -222,7 +222,7 @@ impl Oryxis {
                 // colour reads on the glyph itself instead of fighting
                 // with a saturated coloured square.
                 let (glyph, brand_color) =
-                    crate::os_icon::provider_icon(&cp.provider, OryxisColors::t().accent);
+                    crate::os_icon::provider_icon(&cp.provider, OryxisColors::t().icon_color());
                 // Match the host/group cards: a filled avatar in the
                 // user's chosen icon shape, brand colour fill, white logo,
                 // instead of a one-off bordered surface box.

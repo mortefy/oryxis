@@ -1,5 +1,7 @@
 //! Custom terminal theme editor (split out of `state.rs`).
 
+use oryxis_core::models::custom_ui_theme::UiColors;
+
 /// One editable color slot in the custom terminal theme editor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ThemeColorSlot {
@@ -50,13 +52,13 @@ impl ThemeEditorForm {
     }
 }
 
-/// In-progress edit of a custom UI (chrome) theme. `colors` holds the 21
+/// In-progress edit of a custom UI (chrome) theme. `colors` holds the
 /// `"#rrggbb"` strings indexed by `theme::UI_COLOR_FIELDS`.
 #[derive(Debug, Clone)]
 pub(crate) struct UiThemeEditorForm {
     pub editing_id: Option<uuid::Uuid>,
     pub name: String,
-    pub colors: [String; 21],
+    pub colors: UiColors,
     pub error: Option<String>,
 }
 
@@ -72,9 +74,9 @@ impl UiThemeEditorForm {
         }
     }
 
-    /// New theme seeded from a base palette (the 21 hex of an existing
+    /// New theme seeded from a base palette (the hex of an existing
     /// theme), so the user starts from something that already works.
-    pub fn new_from_colors(colors: [String; 21]) -> Self {
+    pub fn new_from_colors(colors: UiColors) -> Self {
         Self { editing_id: None, name: String::new(), colors, error: None }
     }
 }

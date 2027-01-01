@@ -347,6 +347,7 @@ impl VaultStore {
         })?;
 
         // Migrations: add columns to existing tables (ignore errors if already present)
+        let _ = self.db.execute_batch("ALTER TABLE custom_ui_themes ADD COLUMN icon_colors TEXT;");
         let _ = self.db.execute_batch("ALTER TABLE connections ADD COLUMN identity_id TEXT;");
         let _ = self.db.execute_batch("ALTER TABLE connections ADD COLUMN mcp_enabled INTEGER DEFAULT 1;");
         let _ = self.db.execute_batch("ALTER TABLE connections ADD COLUMN port_forwards TEXT;");

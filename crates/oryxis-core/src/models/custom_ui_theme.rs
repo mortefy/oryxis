@@ -1,7 +1,7 @@
 //! User-defined application (chrome) theme.
 //!
 //! Built-in app themes are a fixed enum in `oryxis-app::theme`. A
-//! `CustomUiTheme` lets the user define their own chrome palette: the 21
+//! `CustomUiTheme` lets the user define their own chrome palette: the
 //! `ThemeColors` fields, stored as `"#rrggbb"` hex strings in the stable
 //! order of `theme::UI_COLOR_FIELDS`. The app layer parses them into a
 //! `ThemeColors` (it owns both the model and the theme module, which
@@ -13,7 +13,13 @@
 
 use uuid::Uuid;
 
-/// A user-defined chrome theme. `colors` holds 21 `"#rrggbb"` hex strings,
+/// Keep the original palette prefix stable for older vault readers.
+pub const BASE_COLOR_COUNT: usize = 21;
+pub const ICON_COLOR_INDEX: usize = BASE_COLOR_COUNT;
+pub const UI_COLOR_COUNT: usize = BASE_COLOR_COUNT + 1;
+pub type UiColors = [String; UI_COLOR_COUNT];
+
+/// A user-defined chrome theme. `colors` holds `"#rrggbb"` hex strings,
 /// indexed by `theme::UI_COLOR_FIELDS`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CustomUiTheme {
@@ -21,15 +27,15 @@ pub struct CustomUiTheme {
     /// Display name, also the key used by the `app_theme` selection. Unique
     /// across built-in + custom themes (enforced on save).
     pub name: String,
-    pub colors: [String; 21],
+    pub colors: UiColors,
     pub created_at: chrono::DateTime<chrono::Utc>,
     pub updated_at: chrono::DateTime<chrono::Utc>,
 }
 
 impl CustomUiTheme {
-    /// Build a theme from a name and the 21 colors (e.g. seeded from an
+    /// Build a theme from a name and the colors (e.g. seeded from an
     /// existing built-in theme by the app layer).
-    pub fn new(name: String, colors: [String; 21]) -> Self {
+    pub fn new(name: String, colors: UiColors) -> Self {
         let now = chrono::Utc::now();
         Self {
             id: Uuid::new_v4(),
