@@ -52,7 +52,7 @@ impl Oryxis {
         // Icon + color badge. Clicking opens the shared icon/color picker,
         // seeded from the in-memory form (deferred save).
         let badge_bg = crate::os_icon::parse_hex_color(&self.vaults.cur().group_edit.color)
-            .unwrap_or_else(|| OryxisColors::t().accent);
+            .unwrap_or_else(|| OryxisColors::t().icon_color());
         let badge_glyph = if self.vaults.cur().group_edit.icon.is_empty() {
             BrandIcon::Glyph(iced_fonts::lucide::boxes())
         } else {

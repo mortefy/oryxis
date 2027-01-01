@@ -98,7 +98,7 @@ impl Oryxis {
                 .boxed();
             let badge = crate::widgets::host_icon(
                 proxy_style,
-                OryxisColors::t().accent,
+                OryxisColors::t().icon_color(),
                 &pi.label,
                 Some(glyph_el),
                 32.0,
@@ -143,7 +143,7 @@ impl Oryxis {
                 ..Default::default()
             })
             .width(Length::Fill);
-            let row_el = self.card_wash(row_el.boxed(), OryxisColors::t().accent);
+            let row_el = self.card_wash(row_el.boxed(), OryxisColors::t().icon_color());
             list = list.push(crate::widgets::select_ring_opt(
                 row_el,
                 10.0,

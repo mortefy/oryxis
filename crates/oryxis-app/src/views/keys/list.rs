@@ -332,7 +332,7 @@ impl Oryxis {
                 .boxed();
             let icon_box = crate::widgets::host_icon(
                 key_style,
-                OryxisColors::t().accent,
+                OryxisColors::t().icon_color(),
                 &key.label,
                 Some(glyph_el),
                 32.0,
@@ -472,7 +472,7 @@ impl Oryxis {
 
             let card_el: Element<'_, Message> =
                 container(wrapped).width(Length::Fill).clip(true).boxed();
-            let card_el = self.card_wash(card_el, OryxisColors::t().accent);
+            let card_el = self.card_wash(card_el, OryxisColors::t().icon_color());
             cards.push(self.keynav_ring_content(key_kb_selected, card_el));
         }
 
@@ -569,7 +569,7 @@ impl Oryxis {
                 .boxed();
             let icon_box = crate::widgets::host_icon(
                 id_style,
-                OryxisColors::t().accent,
+                OryxisColors::t().icon_color(),
                 &identity.label,
                 Some(id_glyph_el),
                 32.0,
@@ -671,7 +671,7 @@ impl Oryxis {
 
             let id_card_el: Element<'_, Message> =
                 container(wrapped).width(Length::Fill).clip(true).boxed();
-            let id_card_el = self.card_wash(id_card_el, OryxisColors::t().accent);
+            let id_card_el = self.card_wash(id_card_el, OryxisColors::t().icon_color());
             identity_cards.push(self.keynav_ring_content(id_kb_selected, id_card_el));
         }
 

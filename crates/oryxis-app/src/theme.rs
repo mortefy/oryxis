@@ -1,5 +1,6 @@
 use iced::font::{Family, Weight};
 use iced::{Color, Font};
+use oryxis_core::models::custom_ui_theme::{ICON_COLOR_INDEX, UI_COLOR_COUNT, UiColors};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 // ---------------------------------------------------------------------------
@@ -391,6 +392,13 @@ impl OryxisColors {
     }
 }
 
+impl ThemeColors {
+    /// Built-in themes keep their accent as the default badge color.
+    pub fn icon_color(&self) -> Color {
+        self.icons.unwrap_or(self.accent)
+    }
+}
+
 /// Raw color data for a theme.
 #[derive(Debug, Clone, Copy)]
 pub struct ThemeColors {
@@ -420,12 +428,13 @@ pub struct ThemeColors {
     pub button_bg: Color,
     pub button_bg_hover: Color,
     pub button_text: Color,
+    icons: Option<Color>,
 }
 
-/// The 21 editable UI color fields in a stable order: `(label, group)`.
-/// Custom UI themes store their colors as a `[String; 21]` indexed by this
+/// The editable UI color fields in a stable order: `(label, group)`.
+/// Custom UI themes store their colors as a `UiColors` indexed by this
 /// order, so there's no per-field enum to keep in sync.
-pub const UI_COLOR_FIELDS: [(&str, &str); 21] = [
+pub const UI_COLOR_FIELDS: [(&str, &str); UI_COLOR_COUNT] = [
     ("Primary background", "Backgrounds"),
     ("Sidebar", "Backgrounds"),
     ("Surface", "Backgrounds"),
@@ -447,6 +456,7 @@ pub const UI_COLOR_FIELDS: [(&str, &str); 21] = [
     ("Button background", "Buttons"),
     ("Button hover", "Buttons"),
     ("Button text", "Buttons"),
+    ("Icons", "Accent"),
 ];
 
 pub(crate) fn color_to_hex(c: Color) -> String {
@@ -469,9 +479,9 @@ fn hex_to_color(s: &str, fallback: Color) -> Color {
     }
 }
 
-/// `ThemeColors` -> the 21 hex strings (UI_COLOR_FIELDS order). Used to seed
+/// `ThemeColors` -> the hex strings (UI_COLOR_FIELDS order). Used to seed
 /// a new custom UI theme from a built-in.
-pub fn theme_colors_to_hex(c: &ThemeColors) -> [String; 21] {
+pub fn theme_colors_to_hex(c: &ThemeColors) -> UiColors {
     [
         color_to_hex(c.bg_primary),
         color_to_hex(c.bg_sidebar),
@@ -494,13 +504,15 @@ pub fn theme_colors_to_hex(c: &ThemeColors) -> [String; 21] {
         color_to_hex(c.button_bg),
         color_to_hex(c.button_bg_hover),
         color_to_hex(c.button_text),
+        color_to_hex(c.icon_color()),
     ]
 }
 
-/// The 21 hex strings -> `ThemeColors` (invalid entries fall back to the
+/// The hex strings -> `ThemeColors` (invalid entries fall back to the
 /// corresponding Oryxis Dark color so a malformed theme still renders).
-pub fn theme_colors_from_hex(h: &[String; 21]) -> ThemeColors {
+pub fn theme_colors_from_hex(h: &UiColors) -> ThemeColors {
     let d = &ORYXIS_DARK;
+    let accent = hex_to_color(&h[8], d.accent);
     ThemeColors {
         bg_primary: hex_to_color(&h[0], d.bg_primary),
         bg_sidebar: hex_to_color(&h[1], d.bg_sidebar),
@@ -510,7 +522,7 @@ pub fn theme_colors_from_hex(h: &[String; 21]) -> ThemeColors {
         text_primary: hex_to_color(&h[5], d.text_primary),
         text_secondary: hex_to_color(&h[6], d.text_secondary),
         text_muted: hex_to_color(&h[7], d.text_muted),
-        accent: hex_to_color(&h[8], d.accent),
+        accent,
         accent_hover: hex_to_color(&h[9], d.accent_hover),
         success: hex_to_color(&h[10], d.success),
         warning: hex_to_color(&h[11], d.warning),
@@ -523,6 +535,7 @@ pub fn theme_colors_from_hex(h: &[String; 21]) -> ThemeColors {
         button_bg: hex_to_color(&h[18], d.button_bg),
         button_bg_hover: hex_to_color(&h[19], d.button_bg_hover),
         button_text: hex_to_color(&h[20], d.button_text),
+        icons: Some(hex_to_color(&h[ICON_COLOR_INDEX], accent)),
     }
 }
 
@@ -553,6 +566,7 @@ pub const ORYXIS_DARK: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb(0.133, 0.60, 0.569),
     button_bg_hover: Color::from_rgb(0.20, 0.70, 0.667),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -583,6 +597,7 @@ pub const ORYXIS_LIGHT: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb(0.10, 0.50, 0.47),
     button_bg_hover: Color::from_rgb(0.133, 0.60, 0.569),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -615,6 +630,7 @@ pub const TERMIUS: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(43, 194, 208),
     button_bg_hover: Color::from_rgb8(80, 214, 226),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -647,6 +663,7 @@ pub const DARCULA: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(204, 120, 50),
     button_bg_hover: Color::from_rgb8(255, 198, 109),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -680,6 +697,7 @@ pub const ISLANDS_DARK: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(117, 163, 255),
     button_bg_hover: Color::from_rgb8(140, 180, 255),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -712,6 +730,7 @@ pub const NORD_LIGHT: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(94, 129, 172),
     button_bg_hover: Color::from_rgb8(129, 161, 193),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -743,6 +762,7 @@ pub const SOLARIZED_DARK: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(38, 139, 210),
     button_bg_hover: Color::from_rgb8(42, 161, 152),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -778,6 +798,7 @@ pub const SOLARIZED_LIGHT: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(38, 139, 210),
     button_bg_hover: Color::from_rgb8(42, 161, 152),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -810,6 +831,7 @@ pub const PAPER_LIGHT: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(44, 122, 123),
     button_bg_hover: Color::from_rgb8(56, 178, 172),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -842,6 +864,7 @@ pub const DRACULA: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(189, 147, 249),
     button_bg_hover: Color::from_rgb8(210, 170, 255),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -870,6 +893,7 @@ pub const ONE_DARK: ThemeColors = ThemeColors {
     border_focus: Color::from_rgb8(97, 175, 239),
     button_bg: Color::from_rgb8(97, 175, 239),
     button_bg_hover: Color::from_rgb8(130, 192, 245),
+    icons: None,
     button_text: Color::from_rgb8(40, 44, 52),       // dark on light blue
 };
 
@@ -901,6 +925,7 @@ pub const MONOKAI: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(249, 38, 114),
     button_bg_hover: Color::from_rgb8(255, 80, 145),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -932,6 +957,7 @@ pub const HACKER_GREEN: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(92, 235, 101),
     button_bg_hover: Color::from_rgb8(130, 255, 140),
+    icons: None,
     button_text: Color::WHITE,
 };
 
@@ -962,6 +988,7 @@ pub const NORD: ThemeColors = ThemeColors {
     // against this accent.
     button_bg: Color::from_rgb8(136, 192, 208),
     button_bg_hover: Color::from_rgb8(163, 209, 222),
+    icons: None,
     button_text: Color::WHITE,
 };
 

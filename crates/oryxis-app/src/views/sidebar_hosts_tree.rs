@@ -396,7 +396,7 @@ impl Oryxis {
             Some(icon_id) => {
                 let glyph = crate::os_icon::custom_icon_glyph(icon_id);
                 let bg = group_color.unwrap_or_else(|| {
-                    crate::os_icon::provider_icon(icon_id, c.accent).1
+                    crate::os_icon::provider_icon(icon_id, c.icon_color()).1
                 });
                 crate::widgets::host_icon(
                     crate::widgets::resolve_host_icon_style(
@@ -410,7 +410,11 @@ impl Oryxis {
                 )
             }
             None => {
-                let tint = group_color.unwrap_or(c.text_muted);
+                // Keep the muted, unbadged folder on legacy palettes.
+                let tint = group_color.unwrap_or_else(|| {
+                    let group = c.icon_color();
+                    if group == c.accent { c.text_muted } else { group }
+                });
                 if expanded {
                     iced_fonts::lucide::folder_open().size(14).color(tint).boxed()
                 } else {
@@ -488,7 +492,7 @@ impl Oryxis {
             conn.custom_icon.as_deref(),
             conn.custom_color.as_deref(),
             username.as_deref(),
-            c.accent,
+            c.icon_color(),
         );
         let host_style = crate::widgets::resolve_host_icon_style(
             conn.icon_style.as_deref(),
@@ -610,7 +614,7 @@ impl Oryxis {
                 .color
                 .as_deref()
                 .and_then(crate::os_icon::parse_hex_color)
-                .unwrap_or(c.accent);
+                .unwrap_or(c.icon_color());
             let glyph = sg
                 .icon_style
                 .as_deref()

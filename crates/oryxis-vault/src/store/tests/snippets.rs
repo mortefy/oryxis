@@ -184,3 +184,22 @@ fn snippet_bar_membership_round_trips_through_the_vault() {
     let back = vault.list_snippets().unwrap().into_iter().find(|s| s.id == snip.id).unwrap();
     assert!(!back.show_in_bar, "taken off the bar stays off");
 }
+
+#[test]
+fn ui_theme_icons_survive_save_and_legacy_rows_use_their_own_accent() {
+    let vault = unlocked_vault();
+    let theme = CustomUiTheme::new("Custom".into(), std::array::from_fn(|i| format!("#{i:06x}")));
+    vault.save_custom_ui_theme(&theme).unwrap();
+    assert_eq!(vault.list_custom_ui_themes().unwrap()[0].colors, theme.colors);
+
+    let base: String = vault.db.query_row("SELECT colors FROM custom_ui_themes", [], |row| row.get(0)).unwrap();
+    assert_eq!(serde_json::from_str::<[String; 21]>(&base).unwrap(), theme.colors[..21]);
+    let previous = serde_json::to_string(&["#123456", "#106398", "#aaaaaa", "#ffffff",
+        "#000000", "#777777", "#888888", "#999999"]).unwrap();
+    vault.db.execute("UPDATE custom_ui_themes SET icon_colors = ?1", [previous]).unwrap();
+    assert_eq!(vault.list_custom_ui_themes().unwrap()[0].colors[21], "#106398");
+    vault.db.execute("UPDATE custom_ui_themes SET icon_colors = NULL", []).unwrap();
+    let legacy = vault.list_custom_ui_themes().unwrap().remove(0);
+    assert_eq!(&legacy.colors[..21], &theme.colors[..21]);
+    assert!(legacy.colors[21..].iter().all(|color| color == &theme.colors[8]));
+}

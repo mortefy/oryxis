@@ -64,6 +64,11 @@ A UI theme is the Oryxis envelope, again straight from Export:
 }
 ```
 
+The optional `colors.icons` field sets one shared badge color for folders,
+hosts, SSH keys, identities, snippets, session groups, proxies and cloud
+accounts. It defaults to the theme's `accent` on import. Individual color
+overrides, recognized brands and status indicators keep their own colors.
+
 `author` and `license` are required; `source` is optional but expected
 whenever the palette is a port of someone else's design. `author` is how
 you want to be credited, not necessarily a GitHub handle.

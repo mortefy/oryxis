@@ -245,3 +245,23 @@ fn nested_scopes_restore_the_outer_one() {
         assert_eq!(AppTheme::active(), AppTheme::Dracula);
     });
 }
+
+#[test]
+fn theme_icon_color_is_independent_and_survives_conversion() {
+    let json = r##"{"oryxis_ui_theme":1,"colors":{"accent":"#0b3961","icons":"#106398"}}"##;
+    let custom = crate::theme_import::parse_ui_theme(json, "Example").unwrap();
+    let mut theme = theme_colors_from_hex(&custom.colors);
+    assert_eq!(color_to_hex(theme.accent), "#0b3961");
+    assert_eq!(color_to_hex(theme.icon_color()), "#106398");
+    assert_eq!(theme_colors_to_hex(&theme), custom.colors);
+    theme.accent = Color::WHITE;
+    assert_eq!(color_to_hex(theme.icon_color()), "#106398");
+}
+
+#[test]
+fn builtin_theme_icon_defaults_match_accent() {
+    for (_, palette) in all_themes() {
+        let colors = theme_colors_to_hex(palette);
+        assert_eq!(colors[ICON_COLOR_INDEX], colors[8]);
+    }
+}

@@ -461,7 +461,7 @@ impl Oryxis {
             Space::new().width(depth as f32 * INDENT).boxed(),
             chevron.size(12).color(c.text_muted).boxed(),
             Space::new().width(4).boxed(),
-            folder.size(14).color(c.accent).boxed(),
+            folder.size(14).color(c.icon_color()).boxed(),
             Space::new().width(6).boxed(),
             container(
                 text(group.name.clone())

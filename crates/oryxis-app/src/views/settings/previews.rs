@@ -206,7 +206,7 @@ impl Oryxis {
     /// `card_accent_wash` so it tracks the real card exactly. Sample host
     /// name / address are literal demo content (like the font preview).
     pub(crate) fn card_appearance_preview(&self) -> Element<'_, Message> {
-        let accent = OryxisColors::t().accent;
+        let accent = OryxisColors::t().icon_color();
         let style = crate::widgets::resolve_host_icon_style(None, &self.vaults.cur().prefs.default_host_icon);
         let icon = crate::widgets::host_icon(
             style,

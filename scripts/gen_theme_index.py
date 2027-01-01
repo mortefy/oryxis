@@ -142,6 +142,8 @@ def load_ui(path: pathlib.Path) -> dict:
     if not isinstance(raw, dict):
         raise ThemeError("colors: missing")
     colors = {k: norm_hex(raw.get(k), f"colors.{k}") for k in UI_KEYS}
+    if "icons" in raw:
+        colors["icons"] = norm_hex(raw["icons"], "colors.icons")
     entry["kind"] = "ui"
     entry["colors"] = colors
     entry["low_contrast"] = (

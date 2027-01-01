@@ -1017,7 +1017,7 @@ impl Oryxis {
             let provider = profile.map(|p| p.provider.as_str()).unwrap_or("cloud");
             let brand_key = crate::os_icon::provider_brand_key(provider);
             let (brand_glyph, brand_color) =
-                crate::os_icon::provider_icon(brand_key, OryxisColors::t().accent);
+                crate::os_icon::provider_icon(brand_key, OryxisColors::t().icon_color());
             let bg_color = brand_color;
             let chip = container(
                 dir_row(vec![

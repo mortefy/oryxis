@@ -119,7 +119,7 @@ impl Oryxis {
             .filter(|p| self.cloud_provider_installed(&p.provider))
         {
             let (icon, brand) =
-                crate::os_icon::provider_icon(&cp.provider, OryxisColors::t().accent);
+                crate::os_icon::provider_icon(&cp.provider, OryxisColors::t().icon_color());
             actions.push(AddAction {
                 icon,
                 label: cp.label.as_str(),

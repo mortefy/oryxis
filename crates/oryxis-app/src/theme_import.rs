@@ -11,7 +11,7 @@
 //! can be unit-tested without a vault or UI.
 
 use oryxis_core::models::custom_terminal_theme::CustomTerminalTheme;
-use oryxis_core::models::custom_ui_theme::CustomUiTheme;
+use oryxis_core::models::custom_ui_theme::{ICON_COLOR_INDEX, CustomUiTheme, UiColors};
 
 /// Which of the two importers a pasted file belongs to. The app has one
 /// panel per kind, in different settings sections, so this is what a
@@ -166,8 +166,12 @@ pub(crate) fn parse_ui_theme(
         .get("colors")
         .and_then(|c| c.as_object())
         .ok_or_else(|| ImportError::MissingField("colors".to_string()))?;
-    let defaults = crate::theme::theme_colors_to_hex(&crate::theme::ORYXIS_DARK);
-    let colors: [String; 21] = std::array::from_fn(|i| {
+    let mut defaults = crate::theme::theme_colors_to_hex(&crate::theme::ORYXIS_DARK);
+    // Older themes used their own accent for every unbranded badge.
+    if let Some(accent) = colors_obj.get("accent").and_then(|v| v.as_str()).and_then(norm_hex) {
+        defaults[ICON_COLOR_INDEX] = accent;
+    }
+    let colors: UiColors = std::array::from_fn(|i| {
         colors_obj
             .get(crate::theme_export::UI_COLOR_KEYS[i])
             .and_then(|x| x.as_str())
@@ -509,6 +513,7 @@ mod tests {
         assert_eq!(t.name, "Partial");
         assert_eq!(t.colors[0], "#101010");
         assert_eq!(t.colors[8], "#ff0000");
+        assert_eq!(t.colors[ICON_COLOR_INDEX], "#ff0000");
         // Unlisted key falls back to the Oryxis Dark value.
         let defaults =
             crate::theme::theme_colors_to_hex(&crate::theme::ORYXIS_DARK);

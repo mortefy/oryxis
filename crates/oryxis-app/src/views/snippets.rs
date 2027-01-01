@@ -450,7 +450,7 @@ impl Oryxis {
                 .boxed();
             let icon_box = crate::widgets::host_icon(
                 snip_style,
-                OryxisColors::t().accent,
+                OryxisColors::t().icon_color(),
                 &snip.label,
                 Some(glyph_el),
                 32.0,
@@ -582,7 +582,7 @@ impl Oryxis {
                 .boxed();
             let card_el: Element<'_, Message> =
                 container(wrapped).width(Length::Fill).clip(true).boxed();
-            let card_el = self.card_wash(card_el, OryxisColors::t().accent);
+            let card_el = self.card_wash(card_el, OryxisColors::t().icon_color());
 self.keynav_ring_content(kb_selected, card_el)
     }
 
@@ -609,7 +609,7 @@ self.keynav_ring_content(kb_selected, card_el)
             .boxed();
         let icon_box = crate::widgets::host_icon(
             style,
-            OryxisColors::t().accent,
+            OryxisColors::t().icon_color(),
             &group.name,
             Some(glyph),
             32.0,
@@ -678,7 +678,7 @@ self.keynav_ring_content(kb_selected, card_el)
             .on_right_press(msg(SnippetMessage::ShowSnippetGroupMenu));
         let card_el: Element<'_, Message> =
             container(wrapped).width(Length::Fill).clip(true).boxed();
-        let card_el = self.card_wash(card_el, OryxisColors::t().accent);
+        let card_el = self.card_wash(card_el, OryxisColors::t().icon_color());
         self.keynav_ring_content(kb_selected, card_el)
     }
 

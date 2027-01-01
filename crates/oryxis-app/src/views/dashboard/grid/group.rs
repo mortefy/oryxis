@@ -233,7 +233,7 @@ impl Oryxis {
                     .unwrap_or_else(|| {
                         crate::os_icon::provider_icon(
                             icon_id,
-                            OryxisColors::t().accent,
+                            OryxisColors::t().icon_color(),
                         )
                         .1
                     });
@@ -443,7 +443,7 @@ impl Oryxis {
                     .unwrap_or_else(|| {
                         crate::os_icon::provider_icon(
                             icon_id,
-                            OryxisColors::t().accent,
+                            OryxisColors::t().icon_color(),
                         )
                         .1
                     });
@@ -576,7 +576,7 @@ impl Oryxis {
                     .unwrap_or_else(|| {
                         crate::os_icon::provider_icon(
                             brand,
-                            OryxisColors::t().accent,
+                            OryxisColors::t().icon_color(),
                         )
                         .1
                     });
@@ -588,18 +588,20 @@ impl Oryxis {
             {
                 // Non-brand explicit icon (e.g. user picked Lucide
                 // `key` / `lock` for a group). Honour it with the
-                // user's colour or the accent fallback.
+                // user's colour or the theme's icon color.
                 let glyph = crate::os_icon::custom_icon_glyph(custom);
                 let bg = group
                     .color
                     .as_deref()
                     .and_then(crate::os_icon::parse_hex_color)
-                    .unwrap_or_else(|| OryxisColors::t().accent);
+                    .unwrap_or_else(|| OryxisColors::t().icon_color());
                 (glyph, bg)
             } else {
                 (
                     BrandIcon::Glyph(iced_fonts::lucide::boxes()),
-                    OryxisColors::t().accent,
+                    group.color.as_deref()
+                        .and_then(crate::os_icon::parse_hex_color)
+                        .unwrap_or_else(|| OryxisColors::t().icon_color()),
                 )
             };
         // Render through host_icon so the group folder respects the

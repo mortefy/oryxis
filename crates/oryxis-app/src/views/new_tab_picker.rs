@@ -642,7 +642,7 @@ impl Oryxis {
         );
         let (glyph, default_color) = crate::os_icon::resolve_icon(
             conn.detected_os.as_deref(),
-            OryxisColors::t().accent,
+            OryxisColors::t().icon_color(),
         );
         let badge_color = conn
             .custom_color

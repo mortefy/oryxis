@@ -1,4 +1,5 @@
 use super::*;
+use oryxis_core::models::custom_ui_theme::BASE_COLOR_COUNT;
 
 impl VaultStore {
     // -----------------------------------------------------------------------
@@ -224,19 +225,21 @@ impl VaultStore {
     }
 
     // -- Custom UI (chrome) themes --
-    // Plain config rows; the 21 chrome colors are stored as a JSON array.
+    // Keep the original array readable by versions that require exactly 21 entries.
 
     pub fn save_custom_ui_theme(&self, theme: &CustomUiTheme) -> Result<(), VaultError> {
+        let (base, icons) = theme.colors.split_at(BASE_COLOR_COUNT);
         self.db.execute(
             "INSERT OR REPLACE INTO custom_ui_themes
-                (id, name, colors, created_at, updated_at)
-             VALUES (?1,?2,?3,?4,?5)",
+                (id, name, colors, created_at, updated_at, icon_colors)
+             VALUES (?1,?2,?3,?4,?5,?6)",
             params![
                 theme.id.to_string(),
                 theme.name,
-                serde_json::to_string(&theme.colors).unwrap_or_default(),
+                serde_json::to_string(base).unwrap_or_default(),
                 theme.created_at.to_rfc3339(),
                 theme.updated_at.to_rfc3339(),
+                serde_json::to_string(icons).unwrap_or_default(),
             ],
         )?;
         Ok(())
@@ -244,16 +247,22 @@ impl VaultStore {
 
     pub fn list_custom_ui_themes(&self) -> Result<Vec<CustomUiTheme>, VaultError> {
         let mut stmt = self.db.prepare(
-            "SELECT id, name, colors, created_at, updated_at
+            "SELECT id, name, colors, created_at, updated_at, icon_colors
              FROM custom_ui_themes ORDER BY name",
         )?;
         let themes = stmt
             .query_map([], |row| {
-                let colors: [String; 21] = row
+                let base: [String; BASE_COLOR_COUNT] = row
                     .get::<_, String>(2)
                     .ok()
                     .and_then(|s| serde_json::from_str(&s).ok())
                     .unwrap_or_else(|| std::array::from_fn(|_| "#000000".to_string()));
+                let icons = row.get::<_, Option<String>>(5)?
+                    .and_then(|s| serde_json::from_str::<Vec<String>>(&s).ok())
+                    // The development build with eight colors stored hosts second.
+                    .and_then(|v| v.get(1).or_else(|| v.first()).cloned())
+                    .unwrap_or_else(|| base[8].clone());
+                let colors = std::array::from_fn(|i| base.get(i).unwrap_or(&icons).clone());
                 Ok(CustomUiTheme {
                     id: Uuid::parse_str(&row.get::<_, String>(0)?).unwrap_or_default(),
                     name: row.get(1)?,
