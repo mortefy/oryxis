@@ -239,6 +239,10 @@ impl Oryxis {
                 toggle = toggle.on_press(msg);
             }
 
+            // This card used to carry a bare trash glyph, putting the one
+            // destructive action on its only visible control. The menu
+            // carries Edit as well, even though clicking the card already
+            // edits, so it is clear that deletion is only one option.
             let dots = self.card_actions(Message::PortForward(PortForwardMessage::ShowPortForwardMenu(idx)), 40);
             let kind_badge = format!("{}  \u{00B7}  {}", rule.kind, host_label);
 

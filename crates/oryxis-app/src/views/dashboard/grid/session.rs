@@ -50,7 +50,7 @@ impl Oryxis {
 
         // Same padding as the manual-folder card: 2 px leading so the
         // icon lines up with folder / host cards in the shared grid,
-        // Reserve the edit and menu overlay slot.
+        // 44 px trailing to reserve the menu overlay slot.
         let card_padding = if rtl {
             Padding { top: 8.0, right: 2.0, bottom: 8.0, left: 44.0 }
         } else {

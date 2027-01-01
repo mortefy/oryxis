@@ -151,6 +151,8 @@ impl Oryxis {
             .as_ref()
             .is_some_and(|d| d.active && d.ids.contains(&conn.id));
         let rtl = crate::i18n::is_rtl_layout();
+        // Two 38 px buttons, their 2 px gap and the overlay's 4 px inset.
+        // Keep the same room for the group label when the buttons hide.
         let pad_trailing = 82.0_f32;
         let card_padding = if rtl {
             Padding { top: 8.0, right: 2.0, bottom: 8.0, left: pad_trailing }
@@ -330,6 +332,9 @@ impl Oryxis {
             }
         });
 
+        // The button captures the press and a scrolled grid makes draw-time
+        // rects wrong by the scroll offset. Record the hit where iced
+        // translates the cursor (the SFTP rows' lesson, issue #127).
         // Only the connect surface can start a drag. Keep the actions
         // outside its hit reporter even when the cursor moves on press.
         let card = crate::widgets::press_hit_reporter(card_btn.boxed(), self.card_press.clone(), conn.id);
