@@ -624,7 +624,7 @@ impl Oryxis {
             TreeLead::Leaf,
             icon_box,
             label_el,
-            Some(if let Some(badge) = self.host_group_badge(idx, privacy_terms) {
+            Some(if let Some(badge) = self.host_group_badge(idx, privacy_terms, false) {
                 dir_row(vec![subtitle_el, Space::new().width(Length::Fill).boxed(), badge])
                     .width(Length::Fill).align_y(iced::Alignment::Center).boxed()
             } else {
