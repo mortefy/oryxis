@@ -508,11 +508,39 @@ pub(crate) fn card_select_check<'a>(selected: bool, msg: Message) -> Element<'a,
     .boxed()
 }
 
+fn card_actions_visible(hover: &crate::state::HoverState, menu: &Message) -> bool {
+    use crate::app::{CloudMessage, SessionGroupMessage, TabsMessage};
+    match menu {
+        Message::Tabs(TabsMessage::ShowCardMenu(idx)) => hover.card == Some(*idx),
+        Message::Tabs(TabsMessage::ShowFolderActions(id)) => hover.folder_card == Some(*id),
+        Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(id)) => {
+            hover.dynamic_group_card == Some(*id)
+        }
+        Message::SessionGroup(SessionGroupMessage::ShowSessionGroupMenu(idx)) => {
+            hover.session_group_card == Some(*idx)
+        }
+        _ => true,
+    }
+}
+
 impl crate::app::Oryxis {
     pub(crate) fn card_actions(&self, menu: Message, height: u32) -> Element<'static, Message> {
+        use crate::app::TabsMessage;
+        const BUTTON_WIDTH: u32 = 38;
+        const GAP: u32 = 2;
+        // Keep inline group labels and stacked host badges still on hover.
+        // An empty slot has no click handler or tooltip.
+        if !card_actions_visible(&self.cur_nav().hover, &menu) {
+            let width = if matches!(menu, Message::Tabs(TabsMessage::ShowCardMenu(_))) {
+                2 * BUTTON_WIDTH + GAP
+            } else {
+                BUTTON_WIDTH
+            };
+            return Space::new().width(width).height(height).boxed();
+        }
         let action = |glyph: iced::widget::Text<'static, iced::Theme>, tip, msg| {
             let btn = button(container(glyph.color(OryxisColors::t().text_secondary))
-                .center_x(38).center_y(height))
+                .center_x(BUTTON_WIDTH).center_y(height))
                 .padding(0)
                 .on_press(msg)
                 .style(|_, status| button::Style {
@@ -531,7 +559,7 @@ impl crate::app::Oryxis {
             }
         };
         let mut actions = Vec::new();
-        if let Message::Tabs(crate::app::TabsMessage::ShowCardMenu(idx)) = &menu {
+        if let Message::Tabs(TabsMessage::ShowCardMenu(idx)) = &menu {
             let id = self.vaults.cur().connections[*idx].id;
             actions.push(action(
                 iced_fonts::lucide::pencil().size(13),
@@ -540,6 +568,35 @@ impl crate::app::Oryxis {
             ));
         }
         actions.push(action(text("⋮").size(17), crate::i18n::t("more_actions"), menu));
-        dir_row(actions).spacing(2).boxed()
+        dir_row(actions).spacing(GAP).boxed()
+    }
+}
+
+#[cfg(test)]
+mod card_action_tests {
+    use super::*;
+    use crate::app::{CloudMessage, SessionGroupMessage, TabsMessage};
+
+    #[test]
+    fn only_the_hovered_dashboard_card_shows_actions() {
+        let id = uuid::Uuid::new_v4();
+        let menus = [
+            Message::Tabs(TabsMessage::ShowCardMenu(0)),
+            Message::Tabs(TabsMessage::ShowCardMenu(1)),
+            Message::Tabs(TabsMessage::ShowFolderActions(id)),
+            Message::Cloud(CloudMessage::ShowDynamicGroupCardMenu(id)),
+            Message::SessionGroup(SessionGroupMessage::ShowSessionGroupMenu(0)),
+        ];
+        let mut hover = crate::state::HoverState::default();
+        assert!(menus.iter().all(|m| !card_actions_visible(&hover, m)));
+        hover.card = Some(0);
+        assert!(card_actions_visible(&hover, &menus[0]));
+        assert!(menus[1..].iter().all(|m| !card_actions_visible(&hover, m)));
+        hover.leave_card(0);
+        hover.folder_card = Some(id);
+        assert!(card_actions_visible(&hover, &menus[2]));
+        assert!(!card_actions_visible(&hover, &menus[3]));
+        hover.leave_folder_card(id);
+        assert!(!card_actions_visible(&hover, &menus[2]));
     }
 }

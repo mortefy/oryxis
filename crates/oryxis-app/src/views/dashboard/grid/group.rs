@@ -547,7 +547,7 @@ impl Oryxis {
     }
 
     /// One manual-folder card (icon chip + label + record count +
-    /// persistent menu button), shared by the root pass and the
+    /// menu button on hover), shared by the root pass and the
     /// nested-subgroup pass inside an open folder. Returns the wrapped
     /// element plus the folder's accent colour for the glass wash.
     /// Tree mode does NOT use this: its rows are the dense
