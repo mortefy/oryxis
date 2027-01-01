@@ -859,6 +859,8 @@ impl Oryxis {
             cells.push(Space::new().width(Length::Fill).boxed());
         }
 
+        // Match the cards' overlay slots so long subtitles never slide
+        // under Edit and ⋮ when the pointer enters the row.
         let trailing_pad = if host.is_some() { 82.0 } else { 44.0 };
         let row_padding = if rtl {
             Padding { top: 4.0, right: 4.0, bottom: 4.0, left: trailing_pad }
@@ -894,6 +896,8 @@ impl Oryxis {
         });
 
         let trailing = self.card_actions(kebab_msg.clone(), 28);
+        // A tree host can start a drag onto a folder row too (issue #230).
+        // As on the card, only presses outside the actions may arm a drag.
         let row = if let Some((_, id)) = host {
             crate::widgets::press_hit_reporter(row_btn.boxed(), self.card_press.clone(), id)
         } else {

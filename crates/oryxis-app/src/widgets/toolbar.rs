@@ -202,11 +202,10 @@ pub(crate) fn toolbar_overflow_icon(active: bool) -> Element<'static, Message> {
     )
 }
 
-/// Stack a card's trailing affordance (the hover `⋮` kebab, or the
-/// idle drill-in chevron) over the card in the shared overlay slot:
-/// trailing edge (RTL-aware), vertically centered, 4 px edge pad. The
-/// chassis every dashboard card wraps itself in; one copy so a new
-/// card can't drift the slot geometry.
+/// Stack the actions over the card at the trailing edge (RTL-aware),
+/// vertically centered with a 4 px edge pad. The overlay takes no inline
+/// width in the row, so callers reserve a fixed trailing pad to keep
+/// subtitles clear of the buttons even before the pointer arrives.
 pub(crate) fn card_trailing_overlay<'a>(
     card: Element<'a, Message>,
     trailing: Element<'a, Message>,
@@ -528,7 +527,9 @@ impl crate::app::Oryxis {
         use crate::app::TabsMessage;
         const BUTTON_WIDTH: u32 = 38;
         const GAP: u32 = 2;
-        // Keep inline group labels and stacked host badges still on hover.
+        // The placeholder must match the buttons' full size, including
+        // the gap. This keeps inline labels still and gives the surrounding
+        // MouseArea stable child bounds, avoiding a hover event loop.
         // An empty slot has no click handler or tooltip.
         if !card_actions_visible(&self.cur_nav().hover, &menu) {
             let width = if matches!(menu, Message::Tabs(TabsMessage::ShowCardMenu(_))) {

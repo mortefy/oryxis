@@ -636,6 +636,9 @@ impl Oryxis {
         // exactly the drop that will happen.
         let drop_target = self.card_drag.as_ref().is_some_and(|d| d.active)
             && self.card_drop_target() == Some(Some(gid));
+        // The idle chevron once distinguished folders from hosts (issue
+        // #38). Keep its slot for the hover menu so the ⋮ still lines up
+        // with the host's, even though only hosts have an Edit button.
         let folder_pad_trailing = 44.0_f32;
         let folder_padding = if folder_rtl {
             Padding { top: 8.0, right: 2.0, bottom: 8.0, left: folder_pad_trailing }

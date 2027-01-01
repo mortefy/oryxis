@@ -341,6 +341,11 @@ impl Oryxis {
             let key_kb_selected = self.kn().selected_in(crate::keynav::FocusZone::Content)
                 == Some(crate::keynav::NavItem::Key(idx));
             let key_rtl = crate::i18n::is_rtl_layout();
+            // Match the dashboard host-card geometry. Its outer button adds
+            // 5 px vertically and 10 px horizontally to the inner padding.
+            // Keychain cards set button padding directly, so they need
+            // 13 px top/bottom and 12 px leading to line up with hosts.
+            // The trailing pad also clears the menu overlay.
             let card_pad_trailing = 48.0_f32;
             let card_padding = if key_rtl {
                 Padding { top: 13.0, right: 12.0, bottom: 13.0, left: card_pad_trailing }
@@ -531,6 +536,8 @@ impl Oryxis {
             let id_kb_selected = self.kn().selected_in(crate::keynav::FocusZone::Content)
                 == Some(crate::keynav::NavItem::Identity(idx));
             let id_rtl = crate::i18n::is_rtl_layout();
+            // Match the key card above so identities keep the same height
+            // and leading icon alignment as the dashboard cards.
             let id_pad_trailing = 48.0_f32;
             let id_card_padding = if id_rtl {
                 Padding { top: 13.0, right: 12.0, bottom: 13.0, left: id_pad_trailing }
