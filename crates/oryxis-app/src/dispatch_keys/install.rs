@@ -551,13 +551,17 @@ impl Oryxis {
     fn switch_verified_host(&mut self, report: &InstallReport) -> Option<()> {
         let (id, version, login) = report.candidate.as_ref()?;
         let vault = self.vaults.cur();
-        if vault.panels.host_panel && vault.editor_form.editing_id == Some(*id) {
-            return None;
-        }
+        // A terminal can hide the drawer while its form still exists.
+        let editing = vault.panels.host_panel && vault.editor_form.editing_id == Some(*id);
+        let was_dirty = editing && self.editor_autosave_dirty();
+        let vault = self.vaults.cur();
         let host = vault
             .connections
             .iter()
             .find(|c| c.id == *id && c.updated_at == *version)?;
+        if editing && (self.editor_group_pending() || !same_editor_target(&vault.editor_form, host)) {
+            return None;
+        }
         let key = vault
             .keys
             .iter()
@@ -585,8 +589,21 @@ impl Oryxis {
         host.auth_method = oryxis_core::models::connection::AuthMethod::Key;
         host.key_id = Some(report.key);
         host.updated_at = now;
+        if editing {
+            self.editor_follow_verified_key(report.key, was_dirty);
+        }
         Some(())
     }
+}
+
+// Compare the raw fields before group inheritance. A draft for a different
+// login must never acquire a key verified against the saved target.
+fn same_editor_target(form: &crate::state::ConnectionForm, host: &Connection) -> bool {
+    form.protocol == host.protocol
+        && form.hostname == host.hostname
+        && form.port.parse::<u16>() == Ok(host.port)
+        && form.username == host.username.as_deref().unwrap_or_default()
+        && form.selected_identity.is_none()
 }
 
 fn install_status(report: &InstallReport, switched: bool) -> String {
@@ -614,6 +631,29 @@ fn install_status(report: &InstallReport, switched: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn open_editor_allows_verified_key_unless_login_changed() {
+        let host = Connection::new("Server", "example.org");
+        let mut form = crate::state::ConnectionForm {
+            editing_id: Some(host.id),
+            label: "Unsaved name".into(),
+            hostname: host.hostname.clone(),
+            port: host.port.to_string(),
+            protocol: host.protocol,
+            username: String::new(),
+            ..Default::default()
+        };
+        assert!(same_editor_target(&form, &host));
+        form.username = "other".into();
+        assert!(!same_editor_target(&form, &host));
+        form.username.clear();
+        form.port = "2222".into();
+        assert!(!same_editor_target(&form, &host));
+        form.port = host.port.to_string();
+        form.selected_identity = Some("Work".into());
+        assert!(!same_editor_target(&form, &host));
+    }
 
     #[test]
     fn verify_only_with_the_selected_key_pair() {
