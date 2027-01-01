@@ -188,9 +188,7 @@ impl Oryxis {
         // Footer: action buttons. Disabled / enabled depending on what
         // the current state allows. We re-render every frame so the
         // selection counter stays live.
-        let import_count = self.vaults.cur().cloud_discover.selected_ec2.len()
-            + self.vaults.cur().cloud_discover.selected_ecs.len()
-            + self.vaults.cur().cloud_discover.selected_k8s.len();
+        let import_count = self.vaults.cur().cloud_discover.selected_count();
         let can_import = matches!(
             self.vaults.cur().cloud_discover.state,
             CloudDiscoverState::Loaded(_)
@@ -370,14 +368,11 @@ impl Oryxis {
             // but "Instances" (Compute Engine) on GCP, both flow through
             // the shared `result.ec2`. Resolve from the profile being
             // discovered; default to the generic "Instances".
-            let vm_label = match self
-                .vaults.cur().cloud_discover.profile_id
-                .and_then(|id| self.vaults.cur().cloud_profiles.iter().find(|p| p.id == id))
-                .map(|p| p.provider.as_str())
-            {
-                Some("aws") => "EC2",
-                _ => "Instances",
-            };
+            let vm_label = crate::cloud_vm::family_label(
+                self.vaults.cur().cloud_discover.profile_id.and_then(|id| {
+                    crate::cloud_vm::provider_of(&self.vaults.cur().cloud_profiles, id)
+                }),
+            );
             let header_text = if needle.is_empty() {
                 format!("{vm_label} ({})", result.ec2.len())
             } else {

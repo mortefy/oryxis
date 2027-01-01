@@ -17,9 +17,7 @@ impl Oryxis {
                 // user gets a chance to set the target group (and the
                 // transport, when EC2 hosts are part of the batch).
                 // Empty selection short-circuits.
-                if self.vaults.cur().cloud_discover.selected_ec2.is_empty()
-                    && self.vaults.cur().cloud_discover.selected_ecs.is_empty()
-                {
+                if self.vaults.cur().cloud_discover.selected_count() == 0 {
                     return Ok(Task::none());
                 }
                 self.vaults.cur_mut().cloud_import_confirm_visible = true;
@@ -132,17 +130,11 @@ impl Oryxis {
                             .unwrap_or_default();
 
                         let mut conn = Connection::new(label, hostname);
-                        // Fall back to `ec2-user` when the discovery
-                        // result didn't infer a username, it's the
-                        // default on Amazon Linux 2 / 2023 (the most
-                        // common AMI family) and Instance Connect
-                        // assumes it. Bitnami / Ubuntu users will
-                        // need to edit, but that's a smaller hassle
-                        // than landing with an empty field.
-                        conn.username = e
-                            .default_username
-                            .clone()
-                            .or_else(|| Some("ec2-user".to_string()));
+                        conn.username = crate::cloud_vm::username(
+                            Some(&provider_id_str),
+                            e.default_username.as_deref(),
+                            None,
+                        );
                         conn.mcp_enabled = ov.prefs.new_host_in_mcp(conn.protocol);
                         conn.group_id = provider_group_id;
                         conn.cloud_ref = Some(CloudRef {
