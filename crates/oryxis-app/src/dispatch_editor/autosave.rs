@@ -169,6 +169,17 @@ impl Oryxis {
         }
     }
 
+    /// The verified key is already persisted. Mirror only the login fields
+    /// so closing the drawer cannot restore the old method or lose edits.
+    pub(crate) fn editor_follow_verified_key(&mut self, key: uuid::Uuid, was_dirty: bool) {
+        self.vaults.cur_mut().editor_form.auth_method = AuthMethod::Key;
+        self.editor_pick_saved_key(key);
+        self.editor_refresh_disk_key();
+        if !was_dirty && self.vaults.cur().editor_saved_snapshot.is_some() {
+            self.vaults.cur_mut().editor_saved_snapshot = self.editor_form_signature();
+        }
+    }
+
     /// The vault was re-read under an open editor whose form holds no
     /// edits: refill the form from the row as it is now. Only the
     /// prefill `EditConnection` runs (`editor_prefill_existing`), never
