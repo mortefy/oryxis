@@ -17,10 +17,10 @@ impl Oryxis {
                 .align_x(dir_align_x()).width(Length::Fill).boxed()
         };
         let size = if tree { 22.0 } else { 32.0 };
-        let icon = container(iced_fonts::lucide::folder().size(if tree { 13 } else { 17 }).color(accent))
+        let icon = container(iced_fonts::lucide::folder().size(if tree { 13 } else { 17 }).color(Color::WHITE))
             .center_x(size).center_y(size)
             .style(move |_| container::Style {
-                background: Some(Background::Color(Color { a: 0.13, ..accent })),
+                background: Some(Background::Color(accent)),
                 border: Border { radius: Radius::from(size / 2.0), ..Default::default() },
                 ..Default::default()
             });
