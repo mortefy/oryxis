@@ -1,6 +1,10 @@
 //! Dashboard grid: host cards. Split out of views/dashboard/grid/mod.rs.
 
 use super::*;
+
+const CARD_RADIUS: f32 = 10.0;
+const CARD_EDGE: f32 = 1.0;
+
 impl Oryxis {
     /// The card's second line while a search is only answered by the
     /// host's note: the matching line, so the card says why it is there.
@@ -317,11 +321,11 @@ impl Oryxis {
                 _ if selected => (OryxisColors::t().accent, 1.5),
                 BtnStatus::Hovered => (OryxisColors::t().accent, 1.5),
                 BtnStatus::Pressed => (OryxisColors::t().accent, 2.0),
-                _ => (OryxisColors::t().border, 1.0),
+                _ => (OryxisColors::t().border, CARD_EDGE),
             };
             button::Style {
                 background: Some(Background::Color(bg)),
-                border: Border { radius: Radius::from(10.0), color: bc, width: bw },
+                border: Border { radius: Radius::from(CARD_RADIUS), color: bc, width: bw },
                 ..Default::default()
             }
         });
@@ -330,12 +334,22 @@ impl Oryxis {
         // outside its hit reporter even when the cursor moves on press.
         let card = crate::widgets::press_hit_reporter(card_btn.boxed(), self.card_press.clone(), conn.id);
         let actions = self.card_actions(Message::Tabs(TabsMessage::ShowCardMenu(idx)), 40);
-        let actions = if let Some(badge) = self.host_group_badge(idx, privacy_terms) {
-            iced::widget::column![badge, actions].boxed()
+        let card_element = if let Some(badge) = self.host_group_badge(idx, privacy_terms, true) {
+            // Keep the label still when the hover border thickens.
+            let corner = container(badge)
+                .width(Length::Fill)
+                .align_x(if rtl {
+                    iced::alignment::Horizontal::Left
+                } else {
+                    iced::alignment::Horizontal::Right
+                })
+                .padding(CARD_EDGE);
+            let card = iced::widget::stack![card, corner].boxed();
+            let below = iced::widget::column![Space::new().height(17), actions].boxed();
+            crate::widgets::card_trailing_overlay(card, below)
         } else {
-            actions
+            crate::widgets::card_trailing_overlay(card, actions)
         };
-        let card_element = crate::widgets::card_trailing_overlay(card, actions);
 
         // Wrap in MouseArea for hover tracking and right-click
         let wrapped = MouseArea::new(card_element)
@@ -349,7 +363,7 @@ impl Oryxis {
         )
     }
 
-    pub(super) fn host_group_badge(&self, idx: usize, terms: &[String]) -> Option<Element<'static, Message>> {
+    pub(super) fn host_group_badge(&self, idx: usize, terms: &[String], corner: bool) -> Option<Element<'static, Message>> {
         let conn = &self.vaults.cur().connections[idx];
         let id = conn.group_id?;
         let groups = &self.vaults.cur().groups;
@@ -362,18 +376,27 @@ impl Oryxis {
             }
         };
         let path = display(oryxis_core::models::Group::path_of(groups, id));
+        let rtl = crate::i18n::is_rtl_layout();
+        let outer = CARD_RADIUS - CARD_EDGE;
+        let radius = if !corner {
+            Radius::from(5.0)
+        } else if rtl {
+            Radius { top_left: outer, top_right: 0.0, bottom_left: 0.0, bottom_right: 8.0 }
+        } else {
+            Radius { top_left: 0.0, top_right: outer, bottom_left: 8.0, bottom_right: 0.0 }
+        };
         let badge = container(text(display(group.label.clone()))
             .size(10)
             .wrapping(iced::widget::text::Wrapping::None)
             .ellipsis(iced::widget::text::Ellipsis::End)
             .color(OryxisColors::t().text_secondary))
-            .padding([0, 5])
-            .style(|_| container::Style {
+            .padding(if corner { [2, 8] } else { [0, 5] })
+            .style(move |_| container::Style {
                 background: Some(Background::Color(Color { a: 0.10, ..OryxisColors::t().accent })),
-                border: Border { radius: Radius::from(5.0), ..Default::default() },
+                border: Border { radius, ..Default::default() },
                 ..Default::default()
             });
-        let slot = container(badge).width(78).align_x(if crate::i18n::is_rtl_layout() {
+        let slot = container(badge).width(78).align_x(if rtl {
             iced::alignment::Horizontal::Left
         } else {
             iced::alignment::Horizontal::Right
